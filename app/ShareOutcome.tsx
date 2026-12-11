@@ -65,7 +65,7 @@ export default function ShareOutcome({ rallySlug, document, label, hint }: { ral
     setEmailBusy(true); setStatus("");
     try {
       const draft = packetEmailDraft({ to: emailTo, title: document.title, shareUrl: meta?.isPublic ? `${origin}/s/${meta.slug}` : undefined });
-      await downloadOutcomePdf(document);
+      await downloadOutcomePdf(document, rallySlug);
       window.location.href = draft.mailto;
       setStatus(`Packet downloaded — attach ${draft.fileName} to the email draft.`);
     } catch (error) { setStatus((error as Error).message); }

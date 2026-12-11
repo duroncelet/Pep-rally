@@ -65,7 +65,7 @@ export default function RallyWorkspace({ concept }: { concept: RallyConcept }) {
   }
 
   async function downloadPacket() {
-    try { await downloadOutcomePdf(marketOutcomeDocument(concept, result)); }
+    try { await downloadOutcomePdf(marketOutcomeDocument(concept, result), concept.slug); }
     catch (error) { setSaveStatus((error as Error).message); }
   }
 

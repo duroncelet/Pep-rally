@@ -91,7 +91,7 @@ export default function RoommateMoveOutWorkspace({ concept }: { concept: RallyCo
   // renders the same computed sections shown on screen, via the shared A6
   // document builder.
   async function downloadPacket() {
-    try { await downloadOutcomePdf(marketOutcomeDocument(concept, { headline, summary, sections })); }
+    try { await downloadOutcomePdf(marketOutcomeDocument(concept, { headline, summary, sections }), concept.slug); }
     catch (error) { setSaveStatus((error as Error).message); }
   }
 

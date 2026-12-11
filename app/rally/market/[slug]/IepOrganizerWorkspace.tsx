@@ -84,7 +84,7 @@ export default function IepOrganizerWorkspace({ concept }: { concept: RallyConce
   // outcome the buyer hands to the school. The packet renders the same
   // computed sections shown on screen, via the shared A6 document builder.
   async function downloadPacket() {
-    try { await downloadOutcomePdf(marketOutcomeDocument(concept, { headline, summary, sections })); }
+    try { await downloadOutcomePdf(marketOutcomeDocument(concept, { headline, summary, sections }), concept.slug); }
     catch (error) { setSaveStatus((error as Error).message); }
   }
 
