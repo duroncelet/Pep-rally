@@ -117,5 +117,6 @@ test("Bid Compare workspace offers the PDF packet and worksheet buttons wired to
   assert.ok(workspace.includes("onClick={downloadPacket}"), "PDF packet button is not wired to downloadPacket");
   assert.ok(workspace.includes("onClick={downloadWorksheet}"), "worksheet button is not wired to downloadWorksheet");
   assert.ok(workspace.includes('<ShareOutcome rallySlug={concept.slug} document={outcomeDocument}'), "computed comparison is not shared");
+  assert.ok(workspace.includes('input={{ bids: bidInputs, mustHaves, questions }}'), "shared comparison must send bid inputs for server-side document generation");
   assert.ok(workspace.includes('created && access === "unlocked" && comparison.priced.length > 0'), "share control must remain behind purchase and a priced comparison");
 });
