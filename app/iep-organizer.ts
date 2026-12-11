@@ -200,10 +200,11 @@ export function iepFollowUpLetter(input: IepInput): string {
 
 /** Computed outcome sections, shared by the workspace and the PDF packet (Part 1B, A6). */
 export function iepSections(input: IepInput, today: Date = new Date()): ResultSection[] {
+  if (!input.meetingDate.trim() && !input.studentName.trim() && !input.goals.some((row) => row.goal.trim()) && !input.evidence.some((row) => row.observation.trim()) && !input.questions.some((question) => question.trim()) && !input.priorities.trim() && !input.decisions.some((row) => row.decision.trim())) return [];
   const sections: ResultSection[] = [];
   const onePager = iepOnePager(input);
   const agendaItems = onePager.sections.flatMap((section) => [`${section.title}:`, ...section.items.map((item) => `  ${item}`)]);
-  if (agendaItems.length) sections.push({ title: "Parent Agenda (one-pager)", intro: onePager.heading, items: agendaItems });
+  sections.push({ title: "Parent Agenda (one-pager)", intro: `${onePager.heading}. ${onePager.subheading}`, items: agendaItems.length ? agendaItems : ["No goals, observations, questions, or priorities entered yet."] });
 
   const evidenceItems = input.evidence
     .filter((entry) => entry.observation.trim())
@@ -227,7 +228,7 @@ export function iepSections(input: IepInput, today: Date = new Date()): ResultSe
   if (plan.length) sections.push({ title: "Before the meeting", items: plan.map(({ date, step }) => `${formatDateShort(date)} — ${step}`) });
 
   const deadline = followUpDeadline(input.meetingDate);
-  if (deadline) sections.push({ title: "Follow-up letter", intro: `Send within 48 hours — by ${formatDateShort(deadline)}. The full draft is shown in the workspace and downloads with this outcome.`, items: iepFollowUpLetter(input).split("\n").filter((line) => line.trim()) });
+  sections.push({ title: "Follow-up letter", intro: deadline ? `Send within 48 hours — by ${formatDateShort(deadline)}. Review this draft before sending.` : "Review this draft and add the meeting date before sending.", items: iepFollowUpLetter(input).split("\n").filter((line) => line.trim()) });
   return sections;
 }
 

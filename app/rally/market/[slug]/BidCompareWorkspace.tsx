@@ -7,6 +7,7 @@ import { downloadOutcomePdf } from "../../../download-pdf";
 import { downloadXlsx } from "../../../download-xlsx";
 import { bidCompareWorksheetXlsx } from "../../../bid-worksheet";
 import { marketOutcomeDocument } from "../../../market-outcome-pdf";
+import ShareOutcome from "../../../ShareOutcome";
 import { buildCustomizationKit } from "../../../customization-kit";
 import { parseMoneyToCents, formatCents, computeBidComparison, bidCompareSections, bidCompareHeadline, MAX_BIDS, type BidInput } from "../../../bid-compare";
 
@@ -54,6 +55,7 @@ export default function BidCompareWorkspace({ concept }: { concept: RallyConcept
   const comparison = useMemo(() => computeBidComparison(bidInputs), [bidInputs]);
   const sections = useMemo(() => bidCompareSections(bidInputs, mustHaves, questions), [bidInputs, mustHaves, questions]);
   const { headline, summary } = useMemo(() => bidCompareHeadline(bidInputs), [bidInputs]);
+  const outcomeDocument = marketOutcomeDocument(concept, { headline, summary, sections });
   const canCreate = bidInputs.some((bid) => bid.quotedCents !== null || bid.name.trim());
   const invalidMoney = bids.some((bid) => moneyInvalid(bid.quoted) || moneyInvalid(bid.deposit) || bid.items.some((item) => moneyInvalid(item.amount)) || bid.allowances.some((row) => moneyInvalid(row.allowance) || moneyInvalid(row.expected)) || bid.exclusions.some((row) => moneyInvalid(row.amount)));
 
@@ -95,7 +97,7 @@ export default function BidCompareWorkspace({ concept }: { concept: RallyConcept
   // worksheet is a named deliverable. Both render the same computed
   // sections and true costs shown on screen, via the shared A6 builders.
   async function downloadPacket() {
-    try { await downloadOutcomePdf(marketOutcomeDocument(concept, { headline, summary, sections }), concept.slug, { bids: bidInputs, mustHaves, questions }); }
+    try { await downloadOutcomePdf(outcomeDocument, concept.slug, { bids: bidInputs, mustHaves, questions }); }
     catch (error) { setSaveStatus((error as Error).message); }
   }
 
@@ -138,5 +140,6 @@ export default function BidCompareWorkspace({ concept }: { concept: RallyConcept
         {comparison.priced.length === 0 && <p>Add a quoted total for at least one bid to see its true cost.</p>}
         <div className="workspace-review"><b>Before you use it</b><p>{concept.guardrail}</p></div>
         {access === "unlocked" ? <><div className="rally-actions"><button onClick={downloadOutcome}>Download my outcome .md</button><button onClick={downloadPacket}>Download PDF packet</button><button onClick={downloadWorksheet}>Download bid worksheet .xlsx</button><button onClick={downloadCustomization}>Customize this Rally .md</button><button onClick={save}>Save to My Rallies</button></div>{saveStatus && <small>{saveStatus}</small>}</> : <div className="preview-lock"><small>WORKING PREVIEW COMPLETE</small><b>Paid access is not on sale yet.</b><p>This is a preview. For a complete plan you can download today, try one of the free Rallies.</p><a className="primary" href={`/discover/${concept.slug}`}>See the full listing →</a></div>}</> : <><p>Enter at least one bid with a quoted total. The comparison reprices allowances and adds exclusions back, so you see the real price — not the quoted one. Paid saving and downloads are not available yet.</p><a className="workspace-listing-link" href={`/discover/${concept.slug}`}>See the full listing →</a></>}</aside></section>
+    {created && access === "unlocked" && comparison.priced.length > 0 && <ShareOutcome rallySlug={concept.slug} document={outcomeDocument} input={{ bids: bidInputs, mustHaves, questions }} label="Bid comparison link" hint="Share the normalized comparison and decision record. Review prices and scope together before choosing a contractor." />}
   </main>;
 }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
 import { findConcept } from "../app/catalog.ts";
-import { roommateSections, roommateHeadline } from "../app/roommate-move-out.ts";
+import { roommateSections, roommateHeadline, computeMoveOut } from "../app/roommate-move-out.ts";
 import { marketOutcomeDocument } from "../app/market-outcome-pdf.ts";
 import { renderOutcomePdf, validatePdfDocument } from "../app/outcome-pdf.ts";
 
@@ -19,7 +19,7 @@ const input = {
   leaseStructure: "joint",
   departingName: "",
   depositCents: 240_000,
-  deductions: [{ label: "Carpet cleaning", cents: 12_000, chargedTo: "shared" }],
+  deductions: [{ label: "Carpet cleaning", cents: 12_000, chargedTo: "__shared__" }],
   monthlyRentCents: null,
   moveOutDate: "2026-06-30",
   stateDeadlineDays: 21,
@@ -30,6 +30,9 @@ const input = {
 };
 
 test("Roommate computed sections render a real PDF packet matching the on-screen outcome", async () => {
+  const computed = computeMoveOut(input);
+  assert.equal(computed.refundableCents, 228_000, "the $120 shared deduction reduces the deposit refund");
+  assert.equal(computed.settlements.reduce((sum, person) => sum + person.netCents, 0), 248_000, "deposit refund plus $200 sold-item proceeds reconciles");
   const concept = findConcept("roommate-move-out-splitter");
   assert.ok(concept, "catalog is missing roommate-move-out-splitter");
   const sections = roommateSections(input);

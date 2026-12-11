@@ -6,7 +6,6 @@ import { buildCustomizationKit } from "../../customization-kit";
 import {readBrowserDraft,useBrowserDraft} from "../../browser-draft";
 import OutcomePreview from "../../OutcomePreview";
 import ShareOutcome from "../../ShareOutcome";
-import type {OutcomeDocument} from "../../outcome-document";
 import { downloadOutcomePdf } from "../../download-pdf";
 import AgenticPlanner from "./AgenticPlanner";
 import SavedDraft from "./SavedDraft";
@@ -24,6 +23,7 @@ import DatePoll from "./DatePoll";
 import RoomPlan from "./RoomPlan";
 import { BRIDE_SHARE_LABELS, depositStatus, perPersonQuote, sharedCostPayers, type BrideShareRule, type DatePoll as DatePollData, type DepositRequest, type RoomAssignment } from "./money";
 import { tripTotals } from "./budget";
+import { buildWeekendDocument, buildPacketDocument } from "./packet";
 import type { ItineraryArtifact } from "../../agentic/rally-runtime";
 
 type Guest = { id: string; name: string; contact: string; rsvp: "Yes" | "Maybe" | "No"; paid: number; needs: string };
@@ -211,23 +211,9 @@ export default function BacheloretteRally() {
 
   function snapshot() { return { version: 7, fundHolder, contributionTarget, packedItems, bills, brideName, city, place, suggestions, startDate, endDate, vibe, brideTraits, mustAvoid, plannerMode, groupSignedUp, brideEnvisions, houseHub, orderList, deposits, brideShare, datePoll, rooms, guests, tasks, expenses, events, venues, messages, packing, perPerson, paymentProvider, paymentHandle, paymentLink, stayBudgetHigh, stayNights, stayBedrooms, stayMustHaves, budgetResponses, stayOptions }; }
   const backup=useBrowserDraft("bachelorette",draftOwner,snapshot(),!loading&&workspaceReady);
-  const guestName=(id:string)=>guests.find(g=>g.id===id)?.name||"Former guest";
-  const weekendDocument:OutcomeDocument={title:partyName,subtitle:`${city} · ${startDate||"Dates to confirm"} — ${endDate}`,sections:[
-    {heading:"The weekend",columns:["Day","Time","Plan","Est. each (USD)","Status"],rows:[...events].sort((a,b)=>a.day-b.day).map(e=>[`Day ${e.day}`,e.time,e.title+(e.note ? ` — ${e.note}` : ""),e.estimatedCost ? `$${e.estimatedCost.toFixed(2)}` : "—",e.status])},
-    {heading:"Stay shortlist",paragraphs:stayOptions.length?stayOptions.map(s=>`${s.name} · ${s.status} · $${s.total.toFixed(2)} USD total · ${s.url}\n${s.cancellation}`):["No stay chosen yet. The organizer will share confirmed details."]},
-    {heading:"Packing",paragraphs:packing.length?packing.map(p=>"☐ "+p):["Packing list coming soon."]},
-    ...(shareBalances?[{heading:"Group and RSVP",columns:["Guest","RSVP"],rows:guests.map(g=>[g.name,g.rsvp])}]:[]),
-    ...(shareBalances?[{heading:"Suggested repayments",paragraphs:[...settleBills(bills, fundHolder ? guests.filter(g=>g.id!==fundHolder&&g.paid>0).map(g=>({from:g.id,to:fundHolder,cents:Math.round(g.paid*100)})):[]).map(s=>`${guestName(s.from)} pays ${guestName(s.to)} $${(s.cents/100).toFixed(2)} USD`),"These are calculated suggestions, not bank confirmations. Recorded contributions are included only when a fund holder has been selected."]}]:[]),
-  ]};
-  const packetDocument:OutcomeDocument={...weekendDocument,sections:[
-    {heading:"Weekend brief",paragraphs:[`Destination: ${city}. Dates: ${startDate || "To be decided"} to ${endDate || "To be decided"}.`, `Vibe: ${vibe}. Bride: ${brideTraits || "Not recorded"}. Needs and hard no's: ${mustAvoid || "Not recorded"}.`]},
-    ...weekendDocument.sections.slice(0,2),
-    {heading:"Budget and contributions",paragraphs:[`Estimated spending limit per person: $${perPerson.toFixed(2)}. Working group budget: $${groupBudget.toFixed(2)}.`, `Agreed contribution per person: $${contributionTarget.toFixed(2)}. Recorded: $${collected.toFixed(2)}. Requested contributions remaining: $${outstanding.toFixed(2)}.`, `Planned expenses: $${expenseTotal.toFixed(2)}. These are organizer records, not payment confirmations.`],columns:["Expense","Amount (USD)","Paid by"],rows:expenses.map(e=>[e.label,`$${Number(e.amount||0).toFixed(2)}`,e.paidBy])},
-    {heading:"Bill split suggestions",paragraphs:[...settleBills(bills,fundHolder?guests.filter(g=>g.id!==fundHolder&&g.paid>0).map(g=>({from:g.id,to:fundHolder,cents:Math.round(g.paid*100)})):[]).map(s=>`${guestName(s.from)} pays ${guestName(s.to)} $${(s.cents/100).toFixed(2)} USD`),"Calculated suggestions only. Confirm each bill and payment with the group before settling."]},
-    {heading:"Group and RSVP",columns:["Guest","RSVP"],rows:guests.map(g=>[g.name,g.rsvp])},
-    {heading:"Packing list",paragraphs:packing.length?packing.map(p=>`${packedItems.includes(p)?"Packed":"To pack"}: ${p}`):["No packing items yet."]},
-    {heading:"Before you send or book",paragraphs:["Confirm dates, actual availability, total prices, accessibility, cancellation policies, and each person's consent. No booking or transfer is made by this packet."]},
-  ]};
+  const packetState = { ...snapshot(), shareBalances };
+  const weekendDocument = buildWeekendDocument(packetState);
+  const packetDocument = buildPacketDocument(packetState);
   async function downloadPacket(){try{await downloadOutcomePdf(packetDocument, 'bachelorette');}catch(e){setNotice((e as Error).message);}}
   async function save() {
     setSaveError("");
