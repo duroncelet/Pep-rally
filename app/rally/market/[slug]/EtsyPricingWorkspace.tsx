@@ -87,7 +87,7 @@ export default function EtsyPricingWorkspace({ concept }: { concept: RallyConcep
   // renders the same computed sections shown on screen, via the shared A6
   // document builder.
   async function downloadPacket() {
-    try { await downloadOutcomePdf(marketOutcomeDocument(concept, { headline, summary, sections }), concept.slug); }
+    try { await downloadOutcomePdf(marketOutcomeDocument(concept, { headline, summary, sections }), concept.slug, input); }
     catch (error) { setSaveStatus((error as Error).message); }
   }
 

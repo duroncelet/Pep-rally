@@ -3,6 +3,9 @@ import { getChatGPTUser, chatGPTSignInPath } from "../../chatgpt-auth";
 import { getDb } from "../../../db";
 import { savedOutcomes } from "../../../db/schema";
 import { newOutcomeSlug, validateSaveOutcomeBody } from "../../saved-outcomes";
+import { findConcept } from "../../catalog";
+import { purchasedRallyAccess } from "../../pdf-access";
+import { outcomeForShare } from "../../paid-outcome";
 
 export const dynamic = "force-dynamic";
 
@@ -31,12 +34,26 @@ export async function POST(request: Request) {
   try { body = await request.json(); } catch { return Response.json({ error: "The outcome could not be read." }, { status: 400 }); }
   const checked = validateSaveOutcomeBody(body);
   if (!checked.ok) return Response.json({ error: checked.error }, { status: 422 });
-  const { id, rallySlug, title, document, isPublic } = checked.value;
+  const { id, rallySlug, title, isPublic } = checked.value;
+  let document = checked.value.document;
+  const concept = findConcept(rallySlug);
+  if (concept?.priceCents) {
+    try {
+      const access = await purchasedRallyAccess(rallySlug);
+      if (!access.unlocked) return Response.json({ error: "Purchase this Rally to share its outcome." }, { status: 403 });
+    } catch {
+      return Response.json({ error: "We could not check your Rally access. Please try again." }, { status: 503 });
+    }
+    const input = body && typeof body === "object" ? (body as { input?: unknown }).input : undefined;
+    const computed = outcomeForShare(rallySlug, title, checked.value.document, input);
+    if (!computed) return Response.json({ error: "This outcome could not be created from the Rally inputs." }, { status: 422 });
+    document = computed;
+  }
   const db = getDb();
   const now = new Date();
 
   if (id) {
-    const [existing] = await db.select({ id: savedOutcomes.id, slug: savedOutcomes.slug }).from(savedOutcomes).where(and(eq(savedOutcomes.id, id), eq(savedOutcomes.ownerUserId, user.userId))).limit(1);
+    const [existing] = await db.select({ id: savedOutcomes.id, slug: savedOutcomes.slug }).from(savedOutcomes).where(and(eq(savedOutcomes.id, id), eq(savedOutcomes.ownerUserId, user.userId), eq(savedOutcomes.rallySlug, rallySlug))).limit(1);
     if (!existing) return Response.json({ error: "That saved outcome could not be found." }, { status: 404 });
     await db.update(savedOutcomes).set({ title, document: JSON.stringify(document), isPublic: isPublic ? 1 : 0, updatedAt: now }).where(eq(savedOutcomes.id, id));
     return Response.json({ ok: true, id, slug: existing.slug, url: `/s/${existing.slug}`, isPublic });

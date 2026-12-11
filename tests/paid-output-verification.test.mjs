@@ -209,6 +209,18 @@ function hasPdftotext() {
 // The real download path: downloadOutcomePdf POSTs the workspace document
 // to /api/outcome-pdf and saves the returned bytes. This calls the same
 // route handler and extracts the text from the same bytes with pdftotext.
+function inputFor(slug) {
+  return ({
+    'iep-meeting-organizer': iepInput,
+    'home-project-bid-compare': bidInput,
+    'clinical-rotation-pocket-prep': clinicalInput,
+    'etsy-profit-pricing-desk': etsyInput,
+    'farmers-market-morning-board': farmersInput,
+    'roommate-move-out-splitter': roommateInput,
+    'festival-planner': festivalAnswers,
+  })[slug];
+}
+
 async function pdfTextFromRoute(slug, doc) {
   assert.equal(validatePdfDocument(doc), true, `packet failed validation for ${doc.title}`);
   const response = await createOutcomePdfPost(async (requestedSlug) => {
@@ -217,7 +229,7 @@ async function pdfTextFromRoute(slug, doc) {
   })(new Request('https://example.test/api/outcome-pdf', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ rallySlug: slug, doc }),
+    body: JSON.stringify({ rallySlug: slug, doc, input: inputFor(slug) }),
   }));
   assert.equal(response.status, 200, `PDF route failed for ${doc.title}`);
   assert.equal(response.headers.get('content-type'), 'application/pdf');

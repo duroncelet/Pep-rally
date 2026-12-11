@@ -44,17 +44,26 @@ test('PDF route returns a downloadable private PDF and no raw stack trace for ba
   assert.equal(bad.status, 422);
 });
 
-test('PDF route checks purchase before rendering paid Rally documents', async () => {
-  const request = () => new Request('https://example.test/api/outcome-pdf', { method: 'POST', body: JSON.stringify({ rallySlug: 'festival-planner', doc: garden }) });
+test('PDF route checks purchase and rejects a forged paid document', async () => {
+  const request = (input) => new Request('https://example.test/api/outcome-pdf', { method: 'POST', body: JSON.stringify({ rallySlug: 'festival-planner', doc: garden, input }) });
   assert.equal((await createOutcomePdfPost(async () => ({ signedIn: false, unlocked: false }))(request())).status, 401);
   assert.equal((await createOutcomePdfPost(async () => ({ signedIn: true, unlocked: false }))(request())).status, 403);
   const purchased = await createOutcomePdfPost(async (slug) => {
     assert.equal(slug, 'festival-planner');
     return { signedIn: true, unlocked: true };
   })(request());
-  assert.equal(purchased.status, 200);
-  assert.equal(purchased.headers.get('content-type'), 'application/pdf');
-  assert.equal(new TextDecoder().decode((await purchased.arrayBuffer()).slice(0, 5)), '%PDF-');
+  assert.equal(purchased.status, 422);
+  const real = await createOutcomePdfPost(async () => ({ signedIn: true, unlocked: true }))(request({
+    'Festival, artists, and days': 'Sample festival, Friday',
+    'Outfit ideas by day': 'Example outfit',
+    'Group members and shared costs': '$300 each',
+  }));
+  assert.equal(real.status, 200);
+  assert.equal(real.headers.get('content-type'), 'application/pdf');
+  const bytes = await real.arrayBuffer();
+  assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), '%PDF-');
+  const generated = await PDFDocument.load(bytes);
+  assert.notEqual(generated.getTitle(), garden.title, 'the supplied garden document must not be used for a paid PDF');
 });
 
 test('PDF route keeps free Rallies open without authentication', async () => {

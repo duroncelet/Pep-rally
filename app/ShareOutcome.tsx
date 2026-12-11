@@ -10,7 +10,7 @@ import { packetEmailDraft } from "./email-packet";
 // it, updates the same link as plans change, revokes it, or emails the PDF
 // packet. The workspace itself stays private; only the saved snapshot
 // renders at the link.
-export default function ShareOutcome({ rallySlug, document, label, hint }: { rallySlug: string; document: OutcomeDocument; label: string; hint: string }) {
+export default function ShareOutcome({ rallySlug, document, input, label, hint }: { rallySlug: string; document: OutcomeDocument; input?: unknown; label: string; hint: string }) {
   const [meta, setMeta] = useState<SavedOutcomeMeta | null>(null);
   const [checked, setChecked] = useState(false);
   const [origin, setOrigin] = useState("");
@@ -35,7 +35,7 @@ export default function ShareOutcome({ rallySlug, document, label, hint }: { ral
   async function share() {
     setBusy(true); setStatus("");
     try {
-      const result = await saveOutcome({ id: meta?.id, rallySlug, title: sharedDocument.title, document: sharedDocument, isPublic: true });
+      const result = await saveOutcome({ id: meta?.id, rallySlug, title: sharedDocument.title, document: sharedDocument, input, isPublic: true });
       setMeta({ id: result.id, slug: result.slug, title: sharedDocument.title, isPublic: true, updatedAt: new Date().toISOString() });
       setSavedSnapshot(JSON.stringify(sharedDocument));
       setStatus(meta?.isPublic ? "Shared page updated. Anyone with the link sees the latest plan." : "Shareable link created. Anyone with the link can read the page.");
@@ -65,7 +65,7 @@ export default function ShareOutcome({ rallySlug, document, label, hint }: { ral
     setEmailBusy(true); setStatus("");
     try {
       const draft = packetEmailDraft({ to: emailTo, title: document.title, shareUrl: meta?.isPublic ? `${origin}/s/${meta.slug}` : undefined });
-      await downloadOutcomePdf(document, rallySlug);
+      await downloadOutcomePdf(document, rallySlug, input);
       window.location.href = draft.mailto;
       setStatus(`Packet downloaded — attach ${draft.fileName} to the email draft.`);
     } catch (error) { setStatus((error as Error).message); }

@@ -1,5 +1,6 @@
 import { renderOutcomePdf, validatePdfDocument } from '../../outcome-pdf.ts';
 import { findConcept } from '../../catalog.ts';
+import { paidOutcomeFromInput } from '../../paid-outcome.ts';
 
 type Access = { signedIn: boolean; unlocked: boolean };
 type CheckAccess = (slug: string) => Promise<Access>;
@@ -42,8 +43,7 @@ async function handlePost(request: Request, checkAccess: CheckAccess) {
   } catch { return Response.json({ error: 'The plan could not be read.' }, { status: 400 }); }
   const body = bodyValue && typeof bodyValue === 'object' ? bodyValue as Record<string, unknown> : {};
   const slug = body.rallySlug;
-  const doc = body.doc;
-  if (!validatePdfDocument(doc)) return Response.json({ error: 'This plan cannot be made into a PDF yet.' }, { status: 422 });
+  let doc = body.doc;
   if (typeof slug !== 'string' || !slug) return Response.json({ error: 'Choose a Rally for this PDF.' }, { status: 422 });
   if (slug !== 'bachelorette' && slug !== 'garden') {
     const concept = findConcept(slug);
@@ -56,8 +56,10 @@ async function handlePost(request: Request, checkAccess: CheckAccess) {
       } catch {
         return Response.json({ error: 'We could not check your Rally access. Please try again.' }, { status: 503 });
       }
+      doc = paidOutcomeFromInput(slug, body.input);
     }
   }
+  if (!validatePdfDocument(doc)) return Response.json({ error: 'This plan cannot be made into a PDF yet.' }, { status: 422 });
   try {
     const bytes = await renderOutcomePdf(doc);
     return new Response(bytes.slice().buffer, { headers: {

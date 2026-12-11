@@ -95,7 +95,7 @@ export default function BidCompareWorkspace({ concept }: { concept: RallyConcept
   // worksheet is a named deliverable. Both render the same computed
   // sections and true costs shown on screen, via the shared A6 builders.
   async function downloadPacket() {
-    try { await downloadOutcomePdf(marketOutcomeDocument(concept, { headline, summary, sections }), concept.slug); }
+    try { await downloadOutcomePdf(marketOutcomeDocument(concept, { headline, summary, sections }), concept.slug, { bids: bidInputs, mustHaves, questions }); }
     catch (error) { setSaveStatus((error as Error).message); }
   }
 
