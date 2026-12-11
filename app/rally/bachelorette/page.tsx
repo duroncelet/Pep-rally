@@ -228,7 +228,7 @@ export default function BacheloretteRally() {
     {heading:"Packing list",paragraphs:packing.length?packing.map(p=>`${packedItems.includes(p)?"Packed":"To pack"}: ${p}`):["No packing items yet."]},
     {heading:"Before you send or book",paragraphs:["Confirm dates, actual availability, total prices, accessibility, cancellation policies, and each person's consent. No booking or transfer is made by this packet."]},
   ]};
-  async function downloadPacket(){try{await downloadOutcomePdf(packetDocument);}catch(e){setNotice((e as Error).message);}}
+  async function downloadPacket(){try{await downloadOutcomePdf(packetDocument, 'bachelorette');}catch(e){setNotice((e as Error).message);}}
   async function save() {
     setSaveError("");
     try {

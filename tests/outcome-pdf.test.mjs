@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 import { renderOutcomePdf, validatePdfDocument } from '../app/outcome-pdf.ts';
-import { POST } from '../app/api/outcome-pdf/route.ts';
+import { POST, createOutcomePdfPost } from '../app/api/outcome-pdf/route.ts';
 
 const bachelorette = { title: "Ari's Bachelorette", subtitle: 'Palm Springs - May 1 to May 3', sections: [
   { heading: 'The weekend', columns: ['Day', 'Time', 'Plan', 'Status'], rows: [['Friday', '5 PM', 'Pool welcome', 'Idea'], ['Saturday', '7 PM', 'Group dinner', 'Shortlisted']] },
@@ -34,12 +34,39 @@ test('rejects invalid or oversized outcome data', () => {
 });
 
 test('PDF route returns a downloadable private PDF and no raw stack trace for bad input', async () => {
-  const response = await POST(new Request('https://example.test/api/outcome-pdf', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(garden) }));
+  const response = await POST(new Request('https://example.test/api/outcome-pdf', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rallySlug: 'garden', doc: garden }) }));
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('content-type'), 'application/pdf');
   assert.match(response.headers.get('content-disposition'), /attachment/);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   assert.equal(new TextDecoder().decode((await response.arrayBuffer()).slice(0, 5)), '%PDF-');
-  const bad = await POST(new Request('https://example.test/api/outcome-pdf', { method: 'POST', body: JSON.stringify({ title: 'x', subtitle: '', sections: [{ heading: 'Bad', paragraphs: {} }] }) }));
+  const bad = await POST(new Request('https://example.test/api/outcome-pdf', { method: 'POST', body: JSON.stringify({ rallySlug: 'garden', doc: { title: 'x', subtitle: '', sections: [{ heading: 'Bad', paragraphs: {} }] } }) }));
   assert.equal(bad.status, 422);
+});
+
+test('PDF route checks purchase and rejects a forged paid document', async () => {
+  const request = (input) => new Request('https://example.test/api/outcome-pdf', { method: 'POST', body: JSON.stringify({ rallySlug: 'festival-planner', doc: garden, input }) });
+  assert.equal((await createOutcomePdfPost(async () => ({ signedIn: false, unlocked: false }))(request())).status, 401);
+  assert.equal((await createOutcomePdfPost(async () => ({ signedIn: true, unlocked: false }))(request())).status, 403);
+  const purchased = await createOutcomePdfPost(async (slug) => {
+    assert.equal(slug, 'festival-planner');
+    return { signedIn: true, unlocked: true };
+  })(request());
+  assert.equal(purchased.status, 422);
+  const real = await createOutcomePdfPost(async () => ({ signedIn: true, unlocked: true }))(request({
+    'Festival, artists, and days': 'Sample festival, Friday',
+    'Outfit ideas by day': 'Example outfit',
+    'Group members and shared costs': '$300 each',
+  }));
+  assert.equal(real.status, 200);
+  assert.equal(real.headers.get('content-type'), 'application/pdf');
+  const bytes = await real.arrayBuffer();
+  assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), '%PDF-');
+  const generated = await PDFDocument.load(bytes);
+  assert.notEqual(generated.getTitle(), garden.title, 'the supplied garden document must not be used for a paid PDF');
+});
+
+test('PDF route keeps free Rallies open without authentication', async () => {
+  const free = await createOutcomePdfPost(async () => { throw new Error('Free Rally should not need access lookup'); })(new Request('https://example.test/api/outcome-pdf', { method: 'POST', body: JSON.stringify({ rallySlug: 'bachelorette', doc: bachelorette }) }));
+  assert.equal(free.status, 200);
 });

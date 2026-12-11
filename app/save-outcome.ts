@@ -11,7 +11,7 @@ async function readError(response: Response, fallback: string): Promise<string> 
 // Save (or re-save) an outcome from a workspace. Pass the id from a previous
 // save to keep the same share link; pass isPublic true only when the owner
 // opts into sharing. Returns the public path (/s/<slug>) when shared.
-export async function saveOutcome(input: { id?: string; rallySlug: string; title: string; document: OutcomeDocument; isPublic?: boolean }): Promise<SaveOutcomeResult> {
+export async function saveOutcome(input: { id?: string; rallySlug: string; title: string; document: OutcomeDocument; isPublic?: boolean; input?: unknown }): Promise<SaveOutcomeResult> {
   const response = await fetch("/api/outcomes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
   if (response.status === 401) {
     const data = await response.json().catch(() => null);

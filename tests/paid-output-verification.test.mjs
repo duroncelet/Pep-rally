@@ -12,7 +12,7 @@ import { findConcept } from '../app/catalog.ts';
 import { createWorkingResult } from '../app/rally-results.ts';
 import { marketOutcomeDocument, PACKET_SLUGS, SHAREABLE_MARKET_SLUGS } from '../app/market-outcome-pdf.ts';
 import { validatePdfDocument } from '../app/outcome-pdf.ts';
-import { POST as outcomePdfPost } from '../app/api/outcome-pdf/route.ts';
+import { createOutcomePdfPost } from '../app/api/outcome-pdf/route.ts';
 import { iepSections, iepHeadline } from '../app/iep-organizer.ts';
 import { bidCompareSections, bidCompareHeadline } from '../app/bid-compare.ts';
 import { clinicalSections, clinicalHeadline } from '../app/clinical-prep.ts';
@@ -209,12 +209,27 @@ function hasPdftotext() {
 // The real download path: downloadOutcomePdf POSTs the workspace document
 // to /api/outcome-pdf and saves the returned bytes. This calls the same
 // route handler and extracts the text from the same bytes with pdftotext.
-async function pdfTextFromRoute(doc) {
+function inputFor(slug) {
+  return ({
+    'iep-meeting-organizer': iepInput,
+    'home-project-bid-compare': bidInput,
+    'clinical-rotation-pocket-prep': clinicalInput,
+    'etsy-profit-pricing-desk': etsyInput,
+    'farmers-market-morning-board': farmersInput,
+    'roommate-move-out-splitter': roommateInput,
+    'festival-planner': festivalAnswers,
+  })[slug];
+}
+
+async function pdfTextFromRoute(slug, doc) {
   assert.equal(validatePdfDocument(doc), true, `packet failed validation for ${doc.title}`);
-  const response = await outcomePdfPost(new Request('https://example.test/api/outcome-pdf', {
+  const response = await createOutcomePdfPost(async (requestedSlug) => {
+    assert.equal(requestedSlug, slug);
+    return { signedIn: true, unlocked: true };
+  })(new Request('https://example.test/api/outcome-pdf', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(doc),
+    body: JSON.stringify({ rallySlug: slug, doc, input: inputFor(slug) }),
   }));
   assert.equal(response.status, 200, `PDF route failed for ${doc.title}`);
   assert.equal(response.headers.get('content-type'), 'application/pdf');
@@ -297,7 +312,7 @@ test('the paid packet set is the seven PACKET_SLUGS Rallies — Travel Proposal 
 for (const { slug, markers } of pdfCases) {
   test(`paid PDF download: ${slug} returns a real packet with its computed content`, async () => {
     const doc = buildDoc(slug);
-    const text = await pdfTextFromRoute(doc);
+    const text = await pdfTextFromRoute(slug, doc);
     if (text === null) return; // pdftotext missing: structure already asserted.
     const flat = normalize(text);
     assert.ok(flat.includes(normalize(doc.title)), `packet text is missing its title: ${doc.title}`);
@@ -381,9 +396,11 @@ test('a test entitlement unlocks the paid Rally in the rally-access lookup', asy
   assert.equal((await lookup('clinical-rotation-pocket-prep', 'test')).length, 0);
   assert.equal((await lookup('clinical-rotation-pocket-prep', 'live')).length, 1);
   assert.equal((await lookup('iep-meeting-organizer', 'live')).length, 0);
-  // The live route really does gate on this query shape.
+  // Both live access routes use the same query shape.
   const route = readFileSync(new URL('../app/api/rally-access/route.ts', import.meta.url), 'utf8');
-  assert.match(route, /eq\(purchases\.status, "paid_and_unlocked"\)/);
-  assert.match(route, /PEP_RALLY_COMMERCE_MODE==="test"\?"cs_test_%":"cs_live_%"/);
+  const sharedAccess = readFileSync(new URL('../app/pdf-access.ts', import.meta.url), 'utf8');
+  assert.match(route, /purchasedRallyAccess/);
+  assert.match(sharedAccess, /eq\(purchases\.status, 'paid_and_unlocked'\)/);
+  assert.match(sharedAccess, /PEP_RALLY_COMMERCE_MODE === 'test'/);
   sqlite.close();
 });

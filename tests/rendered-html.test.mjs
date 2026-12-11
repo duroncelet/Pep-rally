@@ -278,7 +278,7 @@ test("turns marketplace previews into usable, purchase-gated Rally flows", async
   assert.match(checkout, /catalog:/);
   assert.match(stripe, /rally\/market/);
   assert.match(library, /catalog:/);
-  assert.match(accessRoute, /paid_and_unlocked/);
+  assert.match(accessRoute, /purchasedRallyAccess/);
   assert.match(ralliesRoute, /purchaseRequired/);
 });
 

@@ -158,7 +158,7 @@ export default function GardenRally() {
   ]};
   async function downloadPacket(){
     if(plots.some(p=>!validPlot(p))){setError("Check your plot names and dimensions before downloading.");return;}
-    try{await downloadOutcomePdf(gardenPacket);}catch(e){setError((e as Error).message);}
+    try{await downloadOutcomePdf(gardenPacket, 'garden');}catch(e){setError((e as Error).message);}
   }
   async function save() {
     if(plots.some(p=>!validPlot(p))) { setError("Check plot names and dimensions (greater than 0 and up to 100 ft)."); return; }
