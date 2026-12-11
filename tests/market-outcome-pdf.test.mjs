@@ -6,6 +6,7 @@ import { createWorkingResult } from '../app/rally-results.ts';
 import { marketOutcomeDocument, PDF_FIRST_SLUGS } from '../app/market-outcome-pdf.ts';
 import { bidWorksheetSheets, bidWorksheetXlsx } from '../app/bid-worksheet.ts';
 import { renderOutcomePdf, validatePdfDocument } from '../app/outcome-pdf.ts';
+import { iepSections, iepHeadline } from '../app/iep-organizer.ts';
 
 // Part 1B, step A6: designed PDF packets for the six PDF-first Rallies, plus
 // the Bid Compare Excel worksheet. Sample answers are ordinary buyer inputs;
@@ -76,14 +77,22 @@ test('each PDF-first Rally renders a real PDF whose content matches its on-scree
   }
 });
 
-test('IEP packet carries the follow-up letter draft; Roommate packet carries sign-off lines', () => {
-  const iep = marketOutcomeDocument(findConcept('iep-meeting-organizer'), createWorkingResult(findConcept('iep-meeting-organizer'), samples['iep-meeting-organizer']));
-  assert.ok(iep.sections.some((s) => s.heading === 'Follow-up letter draft'));
-  assert.ok(iep.sections.some((s) => s.heading === 'Meeting agenda'));
+test('IEP packet carries the generated one-pager and letter once; Roommate packet carries sign-off lines', () => {
+  const input = { studentName: 'A.J.', meetingDate: '2026-12-15', goals: [{ goal: 'Reading fluency', progress: '92 words per minute' }], evidence: [], questions: [], priorities: 'Reading support', decisions: [{ decision: 'Send progress notes', owner: 'School team', due: '2027-01-05' }] };
+  const iep = marketOutcomeDocument(findConcept('iep-meeting-organizer'), { ...iepHeadline(input), sections: iepSections(input) });
+  assert.equal(iep.sections.filter((s) => s.heading === 'Parent Agenda (one-pager)').length, 1);
+  assert.equal(iep.sections.filter((s) => s.heading === 'Follow-up letter').length, 1);
+  assert.equal(iep.sections.filter((s) => s.heading === 'Follow-up letter draft').length, 0);
+  assert.match(iep.sections.find((s) => s.heading === 'Follow-up letter').paragraphs.join(' '), /Send progress notes/);
+  const withoutDate = { ...input, meetingDate: '' };
+  const undated = marketOutcomeDocument(findConcept('iep-meeting-organizer'), { ...iepHeadline(withoutDate), sections: iepSections(withoutDate) });
+  assert.ok(undated.sections.some((s) => s.heading === 'Parent Agenda (one-pager)'));
+  assert.ok(undated.sections.some((s) => s.heading === 'Follow-up letter'));
   const roommate = marketOutcomeDocument(findConcept('roommate-move-out-splitter'), createWorkingResult(findConcept('roommate-move-out-splitter'), samples['roommate-move-out-splitter']));
   const signoff = roommate.sections.find((s) => s.heading === 'Sign-off');
   assert.ok(signoff);
   assert.ok(signoff.paragraphs.some((p) => p.includes('Signature:')));
+  assert.equal(signoff.paragraphs[0], 'By signing, each roommate confirms they reviewed the amounts and condition notes above. Check the entered deductions and proceeds together before signing.');
 });
 
 test('Bid Compare worksheet is a real .xlsx with the normalized columns and the buyer bids', () => {

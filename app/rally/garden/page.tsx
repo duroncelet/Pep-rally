@@ -5,7 +5,6 @@ import { downloadMarkdown, markdownCell, safeFileName } from "../../download-mar
 import {readBrowserDraft,useBrowserDraft} from "../../browser-draft";
 import OutcomePreview from "../../OutcomePreview";
 import ShareOutcome from "../../ShareOutcome";
-import type {OutcomeDocument} from "../../outcome-document";
 import { downloadOutcomePdf } from "../../download-pdf";
 import { gardenAssignments } from "./assignments";
 import { gardenWeatherActions, weatherRequestGate } from "./weather";
@@ -17,6 +16,7 @@ import PlotEditor from "./PlotEditor";
 import PlantingCalendar, { type Timings } from './PlantingCalendar';
 import { emptyProfile, plantingMarkdown, type GrowingProfile } from './planting';
 import { gridSize, makePlots, plotSummary, validPlot, type Plot } from "./plots";
+import { buildGardenDocument, buildGardenPacket, buildGardenDashboard } from "./packet";
 type Weather = {
   fetchedAt?:string;
   place: { name: string; region?: string; country?: string };
@@ -136,26 +136,11 @@ export default function GardenRally() {
 
   function snapshot() { return { version:3, growingProfile, timings, plots, choices, location, space, bedCount, length, width, sun, watering, experience, goal, crops, tasks, journal }; }
   const backup=useBrowserDraft("garden",draftOwner,snapshot(),!loading&&ready);
-  const gardenDocument:OutcomeDocument={title:"My garden",subtitle:`${location} · ${sun} · ${plots.length} plots`,sections:[
-    {heading:"This week",paragraphs:[...weatherActions,...tasks.filter(t=>!t.done).map(t=>`${t.text} — ${t.timing}`)]},
-    ...plots.map(p=>({heading:p.name,paragraphs:[`${p.kind} · ${p.length} × ${p.width} ft. Crop groups, not plant counts. Check variety spacing before planting.`],grid:{columns:gridSize(p).columns,cells:p.zones}})),
-    {heading:"My planting calendar",paragraphs:[`Zone: ${growingProfile.zone||"not confirmed"}. Last frost: ${growingProfile.lastFrost||"not confirmed"}. First frost: ${growingProfile.firstFrost||"not confirmed"}.`, `Source: ${growingProfile.source||"not recorded"}. These are gardener-recorded dates, not guarantees or an automatic local lookup.`,...Object.entries(timings).map(([crop,t])=>`${crop}: outdoor target ${t.outdoor||"not set"}; planted ${t.planted||"not recorded"}; packet harvest range ${t.minDays||"?"}–${t.maxDays||"?"} days.`)]},
-  ]};
-  const gardenPacket:OutcomeDocument={...gardenDocument,sections:[
-    {heading:"Season plan",paragraphs:[`Location: ${location}. Growing setup: ${space}. Plot footprint: ${totalArea} sq ft.`, `Sun: ${sun}. Watering: ${watering}. Goal: ${goal}.`, `Selected crops: ${crops.join(', ') || 'None yet'}. Not placed: ${allocation.unassigned.join(', ') || 'None'}.`, "Crop groups are not plant counts. Confirm variety spacing, soil safety, and planting dates with a local extension or nursery."]},
-    ...gardenDocument.sections,
-    {heading:"Care board",paragraphs:tasks.length?tasks.map(t=>`${t.done?'Done':'To do'}: ${t.text} - ${t.timing}`):["No tasks yet."]},
-    {heading:"Forecast note",paragraphs:weather?[`Forecast for ${weather.place.name}${weather.place.region?', '+weather.place.region:''}, loaded ${weather.fetchedAt || 'during this session'}. Source: ${weather.source}.`,"Forecasts change; refresh in the live garden before making a weather-dependent decision."]:["No current forecast was loaded. Open the Weather & care tab to check it before planting."]},
-  ]};
-  // The living season dashboard (Part 1B, B3): the shared page adds the full
-  // care board and the forecast note to the live plan. Kept separate from
-  // gardenDocument so the PDF packet (PR #12) does not duplicate these
-  // sections when it spreads gardenDocument. The private journal stays out.
-  const gardenDashboard:OutcomeDocument={...gardenDocument,sections:[
-    ...gardenDocument.sections,
-    {heading:"Care board",paragraphs:tasks.length?tasks.map(t=>`${t.done?'Done':'To do'}: ${t.text} - ${t.timing}`):["No tasks yet."]},
-    {heading:"Forecast note",paragraphs:weather?[`Forecast for ${weather.place.name}${weather.place.region?', '+weather.place.region:''}, loaded ${weather.fetchedAt || 'during this session'}. Source: ${weather.source}.`,"Forecasts change; refresh in the live garden before making a weather-dependent decision."]:["No current forecast was loaded. Open the Weather & care tab to check it before planting."]},
-  ]};
+  const packetState = { ...snapshot(), weatherActions, weather };
+  const gardenDocument = buildGardenDocument(packetState);
+  const gardenPacket = buildGardenPacket(packetState);
+  // The living shared page includes care and forecast; the private journal stays out.
+  const gardenDashboard = buildGardenDashboard(packetState);
   async function downloadPacket(){
     if(plots.some(p=>!validPlot(p))){setError("Check your plot names and dimensions before downloading.");return;}
     try{await downloadOutcomePdf(gardenPacket, 'garden');}catch(e){setError((e as Error).message);}

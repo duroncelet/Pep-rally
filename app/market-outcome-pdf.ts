@@ -18,28 +18,14 @@ export const PDF_FIRST_SLUGS = [
 // (Part 1B, C1) — so it gets the PDF button without joining PDF_FIRST_SLUGS.
 export const PACKET_SLUGS = [...PDF_FIRST_SLUGS, "festival-planner"] as const;
 
-// PDF-only structural extras, keyed by Rally. These are blank scaffolding the
-// buyer completes (signature lines, a letter draft with bracketed blanks) —
-// never invented facts — and they serve the spec's named contents: the IEP
-// follow-up letter and the roommate signed agreement. Everything on screen
-// still appears in the packet; see tests/market-outcome-pdf.test.mjs.
+// PDF-only structural extras. The IEP's generated letter and one-pager already
+// come from iepSections; adding another blank draft here would duplicate them.
 function pdfExtras(slug: string): OutcomeDocument["sections"] {
-  if (slug === "iep-meeting-organizer") {
-    return [{
-      heading: "Follow-up letter draft",
-      paragraphs: [
-        "Dear [team member or school contact],",
-        "Thank you for meeting on [date] to discuss [student name]'s IEP. I am writing to confirm what we agreed: [decisions from the follow-up record above, in your own words].",
-        "Please let me know if anything here does not match your notes, and the date by which the agreed steps will be in place. Thank you, [your name] · [phone or email]",
-        "Fill in the bracketed blanks before sending. Keep a copy with the meeting record.",
-      ],
-    }];
-  }
   if (slug === "roommate-move-out-splitter") {
     return [{
       heading: "Sign-off",
       paragraphs: [
-        "Each roommate signs below once everyone has reviewed the same final summary. A signature confirms the split, the deposit math, and the condition record above.",
+        "By signing, each roommate confirms they reviewed the amounts and condition notes above. Check the entered deductions and proceeds together before signing.",
         "Name: ______________________  Signature: ______________________  Date: __________",
         "Name: ______________________  Signature: ______________________  Date: __________",
         "Name: ______________________  Signature: ______________________  Date: __________",
