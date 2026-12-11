@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { OutcomeDocument } from "./outcome-document";
-import { latestOutcome, revokeOutcome, saveOutcome, type SavedOutcomeMeta } from "./save-outcome";
+import { latestOutcome, OutcomeSignInRequired, revokeOutcome, saveOutcome, type SavedOutcomeMeta } from "./save-outcome";
 import { downloadOutcomePdf } from "./download-pdf";
 import { packetEmailDraft } from "./email-packet";
 
@@ -10,7 +10,7 @@ import { packetEmailDraft } from "./email-packet";
 // it, updates the same link as plans change, revokes it, or emails the PDF
 // packet. The workspace itself stays private; only the saved snapshot
 // renders at the link.
-export default function ShareOutcome({ rallySlug, document, input, label, hint }: { rallySlug: string; document: OutcomeDocument; input?: unknown; label: string; hint: string }) {
+export default function ShareOutcome({ rallySlug, document, input, label, hint, onSignInRequired }: { rallySlug: string; document: OutcomeDocument; input?: unknown; label: string; hint: string; onSignInRequired?: () => void }) {
   const [meta, setMeta] = useState<SavedOutcomeMeta | null>(null);
   const [checked, setChecked] = useState(false);
   const [origin, setOrigin] = useState("");
@@ -39,7 +39,12 @@ export default function ShareOutcome({ rallySlug, document, input, label, hint }
       setMeta({ id: result.id, slug: result.slug, title: sharedDocument.title, isPublic: true, updatedAt: new Date().toISOString() });
       setSavedSnapshot(JSON.stringify(sharedDocument));
       setStatus(meta?.isPublic ? "Shared page updated. Anyone with the link sees the latest plan." : "Shareable link created. Anyone with the link can read the page.");
-    } catch (error) { setStatus((error as Error).message); }
+    } catch (error) {
+      if (error instanceof OutcomeSignInRequired) {
+        if (onSignInRequired) onSignInRequired();
+        else window.location.assign(`/sign-in?redirect_url=${encodeURIComponent(location.pathname + location.search)}`);
+      } else setStatus((error as Error).message);
+    }
     finally { setBusy(false); }
   }
 

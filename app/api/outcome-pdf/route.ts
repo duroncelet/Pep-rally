@@ -1,5 +1,6 @@
 import { renderOutcomePdf, validatePdfDocument } from '../../outcome-pdf.ts';
 import { findConcept } from '../../catalog.ts';
+import { findOriginal } from '../../originals.ts';
 import { paidOutcomeFromInput } from '../../paid-outcome.ts';
 
 type Access = { signedIn: boolean; unlocked: boolean };
@@ -45,7 +46,9 @@ async function handlePost(request: Request, checkAccess: CheckAccess) {
   const slug = body.rallySlug;
   let doc = body.doc;
   if (typeof slug !== 'string' || !slug) return Response.json({ error: 'Choose a Rally for this PDF.' }, { status: 422 });
-  if (slug !== 'bachelorette' && slug !== 'garden') {
+  // Direct downloads use the workspace IDs, while ShareOutcome uses the public listing IDs.
+  const isFreeOriginal = slug === 'bachelorette' || slug === 'garden' || Boolean(findOriginal(slug));
+  if (!isFreeOriginal) {
     const concept = findConcept(slug);
     if (!concept) return Response.json({ error: 'Rally not found.' }, { status: 404 });
     if (concept.priceCents && concept.priceCents > 0) {
