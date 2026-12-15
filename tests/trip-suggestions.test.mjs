@@ -17,6 +17,8 @@ test('known destinations have sourced stays, dining and activities; arbitrary ci
   assert.equal(b.searchParams.get('adults'),'6');
   assert.equal(b.searchParams.get('checkin'),'2027-05-14');
   assert.equal(b.searchParams.get('checkout'),'2027-05-16');
+  assert.match(b.pathname,/Palm-Springs--California/);
+  assert.equal(new URL(p[0].items.find(y=>y.url.includes('expedia')).url).searchParams.get('startDate'),'2027-05-14');
   const arbitrary=shortlistIdeas('Boise, Idaho','Other','Vegetarian dinners',14,'','');
   assert.ok(arbitrary.every(x=>x.items.length>1&&x.items.every(y=>!y.named&&decodeURIComponent(y.url).includes('Boise'))));
   assert.match(arbitrary[0].items[0].title,/room blocks/);
@@ -41,7 +43,7 @@ test('AUS includes Austin in Texas, Austin in Minnesota and the airport',()=>{
 test('Louisville has specific classy options and cozy goth picks are not nightclub defaults',()=>{
   const louisville=shortlistIdeas('Louisville, Kentucky','Other','classy and chic',5,'2027-04-28','2027-04-30');
   const names=louisville.flatMap(g=>g.items.filter(i=>i.named).map(i=>i.title));
-  assert.deepEqual(names,['Hotel Genevieve','Mayan Café','SEVEN Cocktails + Bourbon','21c Louisville galleries']);
+  assert.deepEqual(names,['Hotel Genevieve','21c Museum Hotel Louisville','Mayan Café','SEVEN Cocktails + Bourbon','21c Louisville galleries','Old Forester distillery tour','Private Bourbon Trail day with Mint Julep']);
   const goth=shortlistIdeas('Austin, Texas','Other','cozy and goth; no clubs',5,'','');
   assert.ok(goth.some(g=>g.items.some(i=>/moody art/i.test(i.title))));
   assert.ok(!goth.some(g=>g.kind==='nightlife'));

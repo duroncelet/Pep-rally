@@ -1,9 +1,11 @@
 "use client";
 
 import { shortlistIdeas } from "./recommendations";
+import MapPlaces from "./MapPlaces";
+import type { ResolvedPlace } from "./planner";
 
-export default function TripIdeas({ city, vibe, notes, count, start, end, onSave, isSaved }: {
-  city: string; vibe: string; notes: string; count: number; start: string; end: string;
+export default function TripIdeas({ city, vibe, notes, count, start, end, place = null, onSave, isSaved }: {
+  city: string; vibe: string; notes: string; count: number; start: string; end: string; place?: ResolvedPlace | null;
   onSave: (kind: "stay" | "food" | "activity" | "nightlife", title: string, url: string) => void;
   isSaved: (kind: "stay" | "food" | "activity" | "nightlife", url: string) => boolean;
 }) {
@@ -14,5 +16,6 @@ export default function TripIdeas({ city, vibe, notes, count, start, end, onSave
       <h3>{group.heading}</h3>
       <ul>{group.items.map(item=><li key={item.url}><div><a href={item.url} target="_blank" rel="noreferrer">{item.title} ↗</a><p><small>{item.named ? "Venue website" : "Provider search"} · {item.note}</small></p></div>{(group.kind !== "stay" || item.stayKind) && <button type="button" aria-label={`Save ${item.title}`} disabled={isSaved(group.kind,item.url)} onClick={()=>onSave(group.kind,item.title,item.url)}>{isSaved(group.kind,item.url) ? "Saved" : "Save idea"}</button>}</li>)}</ul>
     </article>)}</div>
+    <MapPlaces key={city} place={place} capitalCity={city.split(",")[0]}/>
   </section>;
 }

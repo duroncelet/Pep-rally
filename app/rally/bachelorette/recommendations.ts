@@ -69,10 +69,14 @@ export function shortlistIdeas(city: string, vibe: string, notes: string, count:
   const local = candidate && (!region || candidate.region.test(region)) && (!country || country === "united states") ? candidate : null;
   const activity = preferenceActivity(vibe, notes);
   const search = (title: string, query: string, note: string):Pick=>({title,url:mapsSearchUrl(query+" in "+where),note});
-  const airbnb = new URL("https://www.airbnb.com/s/homes");
+  const airbnbPlace = where.split(",").map(part=>part.trim().replace(/\s+/g,"-")).join("--");
+  const airbnb = new URL("https://www.airbnb.com/s/"+encodeURIComponent(airbnbPlace)+"/homes");
+  const hotels = new URL("https://www.expedia.com/Hotel-Search");
+  hotels.searchParams.set("destination",where);
+  hotels.searchParams.set("adults",String(Math.max(1,Math.min(100,count||1))));
   airbnb.searchParams.set("query",where);
   airbnb.searchParams.set("adults",String(Math.max(1,Math.min(100,count||1))));
-  if(start && end && end > start) { airbnb.searchParams.set("checkin",start); airbnb.searchParams.set("checkout",end); }
+  if(start && end && end > start) { airbnb.searchParams.set("checkin",start); airbnb.searchParams.set("checkout",end); hotels.searchParams.set("startDate",start); hotels.searchParams.set("endDate",end); }
   const vegan = /\b(?:vegan|vegetarian|plant.based)\b/i.test(positiveNotes(notes));
   const quietNight = /\b(?:no|skip|avoid|without)\s+(?:alcohol|clubs|nightlife|bars|drinking)\b|\b(?:sober|alcohol.free)\b/i.test(notes);
   const palmSprings = local && name === "palm springs";
@@ -85,8 +89,9 @@ export function shortlistIdeas(city: string, vibe: string, notes: string, count:
   if(start) dinnerSearch.searchParams.set("dateTime",start+"T19:00");
   return [
     { heading:"Where to stay", kind:"stay" as const, items:[
-      ...(local ? [local.stay] : []), search(count > 8 ? "Hotels with group room blocks" : "Hotels close to your plans",count > 8 ? "hotels group room blocks":"hotels","Compare room setup, travel time and the full price."),
-      {title:"Search group stays on Airbnb",url:airbnb.href,note:"Confirm location, dates, occupancy and any rules on the listing."},
+      ...(local ? [local.stay] : []), ...(louisville ? [{title:"21c Museum Hotel Louisville",url:"https://21cmuseumhotels.com/louisville/",note:"Downtown museum hotel; compare all-in price and Derby Week minimums.",named:true,stayKind:"Hotel" as const}] : []), search(count > 8 ? "Hotels with group room blocks" : "Hotels close to your plans",count > 8 ? "hotels group room blocks":"hotels","Compare room setup, travel time and the full price."),
+      {title:"Search group stays on Airbnb",url:airbnb.href,note:"Review the search dates and guest count, total fees and house rules on Airbnb."},
+      {title:"Compare hotels on Expedia",url:hotels.href,note:"Check the provider’s availability, room count and total for your dates."},
       {title:"Search group stays on Vrbo",url:webSearchUrl("Vrbo vacation rentals "+where),note:"Compare all-in totals and cancellation terms on the listing."}
     ] as Pick[] },
     { heading:"Where to eat", kind:"food" as const, items:[
@@ -105,6 +110,10 @@ export function shortlistIdeas(city: string, vibe: string, notes: string, count:
     { heading:"What to do", kind:"activity" as const, items:[
       search(activity.title,activity.q,"Check dates, capacity and refund terms before paying."),
       ...(local ? [local.activity] : []),
+      ...(louisville && !quietNight ? [
+        {title:"Old Forester distillery tour",url:"https://www.oldforester.com/book-a-tour/",note:"One distillery on Whiskey Row. Book tour spots together; check age and cancellation rules.",named:true},
+        {title:"Private Bourbon Trail day with Mint Julep",url:"https://mintjuleptours.com/louisville/custom-tours",note:"A longer option with a driver. Ask for a quote for the whole group before choosing.",named:true}
+      ] : []),
       search("Indoor backup","indoor group activities museums","Keep a backup for weather or a schedule change.")
     ] as Pick[] },
   ];
