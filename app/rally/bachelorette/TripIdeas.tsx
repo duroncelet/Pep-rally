@@ -4,8 +4,8 @@ import { shortlistIdeas } from "./recommendations";
 
 export default function TripIdeas({ city, vibe, notes, count, start, end, onSave, isSaved }: {
   city: string; vibe: string; notes: string; count: number; start: string; end: string;
-  onSave: (kind: "stay" | "food" | "activity", title: string, url: string) => void;
-  isSaved: (kind: "stay" | "food" | "activity", url: string) => boolean;
+  onSave: (kind: "stay" | "food" | "activity" | "nightlife", title: string, url: string) => void;
+  isSaved: (kind: "stay" | "food" | "activity" | "nightlife", url: string) => boolean;
 }) {
   if (!city.trim()) return null;
   return <section className="rally-content" aria-label="Trip suggestions">

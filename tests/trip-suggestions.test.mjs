@@ -21,6 +21,7 @@ test('known destinations have sourced stays, dining and activities; arbitrary ci
   assert.ok(arbitrary.every(x=>x.items.length>1&&x.items.every(y=>!y.named&&decodeURIComponent(y.url).includes('Boise'))));
   assert.match(arbitrary[0].items[0].title,/room blocks/);
   assert.match(arbitrary[1].items[0].title,/Plant-based/);
+  assert.ok(shortlistIdeas("Palm Springs, CA","Poolside & playful","",6,"","").find(x=>x.kind==="nightlife").items.some(i=>i.title==="Bootlegger Tiki"));
   assert.ok(!shortlistIdeas('Nashville, Indiana','Other','',3,'','').flatMap(x=>x.items).some(y=>y.named));
   assert.doesNotThrow(()=>shortlistIdeas('constructor','Other','',3,'',''));
 });

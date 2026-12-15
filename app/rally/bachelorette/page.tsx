@@ -9,6 +9,7 @@ import ShareOutcome from "../../ShareOutcome";
 import { downloadOutcomePdf } from "../../download-pdf";
 import AgenticPlanner from "./AgenticPlanner";
 import TripIdeas from "./TripIdeas";
+import TripWeather from "./TripWeather";
 import { customVibe, preferenceActivity } from "./recommendations";
 import SavedDraft from "./SavedDraft";
 import MoneySummary from "./MoneySummary";
@@ -340,11 +341,12 @@ ${unpickedSuggestions(suggestions).length ? unpickedSuggestions(suggestions).map
     {notice && <p role="status" className="trip-notice">{notice}</p>}
 
 
+    {tab === "plan" && <TripWeather city={city} start={startDate} end={endDate} place={place}/>}
     {tab === "plan" && <TripIdeas city={city} vibe={vibe} notes={brideTraits} count={guests.filter(g => g.rsvp !== "No").length} start={startDate} end={endDate}
       isSaved={(kind,url) => kind === "stay" ? stayOptions.some(s=>s.url===url) : venues.some(v=>v.url===url)}
       onSave={(kind,title,url) => {
         if(kind==="stay") { setStayOptions(items=>items.some(i=>i.url===url)?items:[...items,{id:crypto.randomUUID(),name:title,kind:"Hotel",total:0,bedrooms:1,cancellation:"Check before booking",url,status:"Considering"}]); setNotice(`${title} saved under Find a stay.`); }
-        else { setVenues(items=>items.some(i=>i.url===url)?items:[...items,{id:crypto.randomUUID(),name:title,url,category:kind==="food"?"Group dinner":"Activity",status:"Considering"}]); setNotice(`${title} saved under Find places & activities.`); }
+        else { setVenues(items=>items.some(i=>i.url===url)?items:[...items,{id:crypto.randomUUID(),name:title,url,category:kind==="food"?"Group dinner":kind==="nightlife"?"Nightlife":"Activity",status:"Considering"}]); setNotice(`${title} saved under Find places & activities.`); }
       }}/>}
     {tab === "destination" && <TripTools key={city} city={city} start={startDate} end={endDate} count={guests.filter(g => g.rsvp !== "No").length} onCity={setCity} onDates={(start, end) => { setStartDate(start); setEndDate(end); }} onAdd={(name, url, category) => { setVenues(items => items.some(v => v.name === name && v.url === url) ? items : [...items, { id: crypto.randomUUID(), name, url, category, status: "Considering" }]); setNotice(`${name} saved. Your shortlist is below.`); }} onPack={items => { setPacking(current => [...new Set([...current, ...items])]); setTab("packing"); setNotice("Added to your packing list. Edit or remove anything here."); }} onPlaces={() => document.getElementById("saved-places")?.scrollIntoView({ behavior: "smooth" })} onPacking={() => setTab("packing")} onEditDetails={() => setTab("setup")}/>}
     {tab === "destination" && <Suggestions city={city} place={place} start={startDate} end={endDate} count={guests.filter(g => g.rsvp !== "No").length} vibe={vibe} suggestions={suggestions} onSuggestions={setSuggestions} onPick={(item) => { setEvents([...events, { id: crypto.randomUUID(), day: 1, time: item.time || "Time TBD", title: item.title, bookingUrl: item.url, note: item.venue ? `${item.venue}${item.date ? ` · ${item.date}` : ""}` : item.date || "", owner: owners[0].name, status: "Shortlisted" }]); setNotice(`“${item.title}” is in your itinerary. Set its day and time on the plan tab.`); }} />}
