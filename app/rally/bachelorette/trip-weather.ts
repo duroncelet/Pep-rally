@@ -11,17 +11,21 @@ export function canCheckForecast(arrive:string, depart:string, today:string) {
 export function tripNormals(city:string,arrive:string,depart:string) {
   if(!isoDate.test(arrive) || !isoDate.test(depart) || depart < arrive) return [];
   const [place,region,country]=city.toLowerCase().trim().split(",").map(x=>x.trim());
-  if(place!=="palm springs" || (region && !["ca","california","united states"].includes(region)) || (country && country!=="united states")) return [];
+  const palm = place==="palm springs" && (!region || ["ca","california","united states"].includes(region));
+  const lou = place==="louisville" && (!region || ["ky","kentucky","united states"].includes(region));
+  if ((!palm&&!lou) || (country && country!=="united states")) return [];
   const from=new Date(arrive+"T12:00:00Z"), end=new Date(depart+"T12:00:00Z");
   if (!Number.isFinite(+from)||!Number.isFinite(+end)||+end-+from>31*dayMs) return [];
   const months = Array.from(new Set([from.getUTCMonth(),end.getUTCMonth()]));
+  if(lou && months.some(m=>m!==3)) return [];
   return months.map(m=>{
-    const [hi,lo]=monthlyNormals[m];
+    const [hi,lo]=lou ? [70,49] : monthlyNormals[m];
     return {
       month:new Intl.DateTimeFormat("en",{month:"long",timeZone:"UTC"}).format(new Date(Date.UTC(2020,m,1))),
+      source:lou ? "https://www.weather.gov/lmk/clisdf" : palmSpringsClimateSource,
       high:Math.round(hi),
       low:Math.round(lo),
-      tip:hi>=84 && lo<65 ? "Plan outdoor time early, bring sun protection, and pack a light layer for dinner. Higher elevations can be much cooler." : hi>=95 ? "Choose indoor or shaded plans in peak heat and schedule outdoor activities early." : lo<60 ? "Bring layers for mornings and evenings and keep an indoor backup." : "Pack for sun during the day, and check conditions again before outdoor bookings.",
+      tip:lou ? "Plan for cool mornings and evenings and a chance of rain. Bring a layer and keep an indoor backup." : hi>=84 && lo<65 ? "Plan outdoor time early, bring sun protection, and pack a light layer for dinner. Higher elevations can be much cooler." : hi>=95 ? "Choose indoor or shaded plans in peak heat and schedule outdoor activities early." : lo<60 ? "Bring layers for mornings and evenings and keep an indoor backup." : "Pack for sun during the day, and check conditions again before outdoor bookings.",
     };
   });
 }

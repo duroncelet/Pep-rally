@@ -30,3 +30,19 @@ test('custom notes use known categories without transmitting the raw note to pro
   const r=shortlistIdeas('Austin','Other','Kelly personal secret wants pottery and no clubs.',6,'','');
   assert.doesNotMatch(r.flatMap(x=>x.items.map(y=>y.url)).join(' '),/Kelly|secret|clubs/i);
 });
+
+test('AUS includes Austin in Texas, Austin in Minnesota and the airport',()=>{
+  const labels = destinationMatches('AUS');
+  assert.ok(labels.some(x=>x.label==='Austin, Texas, United States'));
+  assert.ok(labels.some(x=>x.label==='Austin, Minnesota, United States'));
+  assert.equal(labels.find(x=>x.name.includes('Airport')).tripCity,'Austin, Texas, United States');
+});
+
+test('Louisville has specific classy options and cozy goth picks are not nightclub defaults',()=>{
+  const louisville=shortlistIdeas('Louisville, Kentucky','Other','classy and chic',5,'2027-04-28','2027-04-30');
+  const names=louisville.flatMap(g=>g.items.filter(i=>i.named).map(i=>i.title));
+  assert.deepEqual(names,['Hotel Genevieve','Mayan Café','SEVEN Cocktails + Bourbon','21c Louisville galleries']);
+  const goth=shortlistIdeas('Austin, Texas','Other','cozy and goth; no clubs',5,'','');
+  assert.ok(goth.some(g=>g.items.some(i=>/moody art/i.test(i.title))));
+  assert.ok(!goth.some(g=>g.kind==='nightlife'));
+});

@@ -4,23 +4,32 @@ import { mapsSearchUrl, webSearchUrl, type ResolvedPlace } from "./planner.ts";
 export const presetVibes = ["Poolside & playful", "Foodie & fabulous", "Wellness & slow", "Big night out", "Crafty & cozy"] as const;
 export const customVibe = "Other";
 
-const regions: Record<string, string> = { CA: "California", TN: "Tennessee", LA: "Louisiana", TX: "Texas", IL: "Illinois" };
+const regions: Record<string, string> = { CA: "California", TN: "Tennessee", LA: "Louisiana", TX: "Texas", IL: "Illinois", MN: "Minnesota", KY:"Kentucky" };
 export function destinationMatches(input: string): ResolvedPlace[] {
   const [name, region] = input.toLowerCase().trim().split(",").map(part => part.trim());
   if (!name || name.length < 2) return [];
-  return [...destinations, { name: "Los Angeles", state: "CA", lat: 34.05, lon: -118.24, aliases: ["los angeles"] }].flatMap((d,i) => {
+  const extra: Array<{name:string;state:string;lat:number;lon:number;aliases:string[];tripCity?:string}> = [
+    {name:"Los Angeles",state:"CA",lat:34.05,lon:-118.24,aliases:["los angeles"]},
+    {name:"Austin",state:"MN",lat:43.66663,lon:-92.97464,aliases:["austin"]},
+    {name:"Austin-Bergstrom International Airport (AUS)",state:"TX",lat:30.19453,lon:-97.66988,aliases:["aus","austin","austin airport","austin bergstrom","austin-bergstrom"],tripCity:"Austin, Texas, United States"},
+    {name:"Louisville",state:"KY",lat:38.2527,lon:-85.7585,aliases:["louisville"]},
+  ];
+  return [...destinations,...extra].flatMap((d,i) => {
     if (!d.aliases.some(alias => alias.startsWith(name)) || (region && !d.state.toLowerCase().startsWith(region) && !regions[d.state].toLowerCase().startsWith(region))) return [];
-    return [{ id: -1-i, name: d.name, region: regions[d.state], country: "United States", latitude: d.lat, longitude: d.lon, label: d.name + ", " + regions[d.state] + ", United States" }];
+    return [{ id: -1-i, name: d.name, region: regions[d.state], country: "United States", latitude: d.lat, longitude: d.lon, ...("tripCity" in d && d.tripCity ? {tripCity:d.tripCity} : {}), label: d.name + ", " + regions[d.state] + ", United States" }];
   });
 }
 
 const activityThemes = [
+  { terms: /goth|moody|dark.romantic/i, title: "Moody art or historic architecture outing", q: "historic architecture art galleries museum" },
+  { terms: /classy|chic|elegant|dress.up/i, title: "Gallery visit and a dressed-up evening", q: "art galleries contemporary museum historic architecture" },
   { terms: /pottery|ceramic|craft|paint|jewelry|flower|floral|art class/i, title: "Hands-on creative workshop", q: "group pottery art or craft workshop" },
   { terms: /hike|hiking|nature|outdoor|garden|trail/i, title: "Nature outing", q: "botanical garden easy nature walks" },
   { terms: /spa|wellness|yoga|massage|quiet|relax|slow/i, title: "Spa or restorative afternoon", q: "day spa group spa treatments" },
   { terms: /cook|foodie|tasting menu|baking/i, title: "Group cooking class", q: "group cooking class" },
   { terms: /danc|music|karaoke|night out|nightlife|club/i, title: "Music or dancing", q: "live music dancing group venues" },
   { terms: /pool|swim|cabana/i, title: "Pool afternoon", q: "hotel pool day pass cabana" },
+  { terms: /cozy|cosy|low.key/i, title: "Low-key café and neighborhood afternoon", q: "cozy cafes independent bookstores" },
   { terms: /museum|gallery|exhibit/i, title: "Museum or gallery visit", q: "art museum galleries" },
   { terms: /comedy|stand.up|improv/i, title: "Comedy show", q: "comedy club improv shows" },
 ];
@@ -43,6 +52,10 @@ const curated: Record<string, { stay:Pick; food:Pick; activity:Pick; region:RegE
     stay:{title:"Urban Cowboy East Nashville",url:"https://www.urbancowboy.com/east-nashville",note:"Boutique hotel; compare rooms and travel time to your plans.",named:true,stayKind:"Hotel"},
     food:{title:"City House",url:"https://cityhousenashville.com/",note:"Dinner in Germantown; confirm seating and cancellation terms.",named:true},
     activity:{title:"Ryman Auditorium tour",url:"https://www.ryman.com/visit/tours",note:"Daytime music history; check tour availability.",named:true}},
+  "louisville": {region:/^(ky|kentucky)$/i,
+    stay:{title:"Hotel Genevieve",url:"https://www.hyatt.com/jdv-by-hyatt/en-US/sdfkk-hotel-genevieve",note:"Boutique NuLu hotel with a rooftop; compare rates and minimum stays.",named:true,stayKind:"Hotel"},
+    food:{title:"Mayan Café",url:"https://themayancafe.com/restaurant/",note:"NuLu dinner option; confirm seating for five and any event menu.",named:true},
+    activity:{title:"21c Louisville galleries",url:"https://21cmuseumhotels.com/louisville/museum/",note:"An indoor contemporary art stop; check access for your dates.",named:true}},
   "los angeles": {region:/^(ca|california)$/i,
     stay:{title:"Hotel Figueroa",url:"https://www.hotelfigueroa.com/our-hotel/",note:"Downtown hotel; compare the full cost and travel times.",named:true,stayKind:"Hotel"},
     food:{title:"Guelaguetza",url:"https://www.ilovemole.com/pages/restaurant",note:"Oaxacan food in Koreatown; confirm seating for the group.",named:true},
@@ -63,6 +76,9 @@ export function shortlistIdeas(city: string, vibe: string, notes: string, count:
   const vegan = /\b(?:vegan|vegetarian|plant.based)\b/i.test(positiveNotes(notes));
   const quietNight = /\b(?:no|skip|avoid|without)\s+(?:alcohol|clubs|nightlife|bars|drinking)\b|\b(?:sober|alcohol.free)\b/i.test(notes);
   const palmSprings = local && name === "palm springs";
+  const louisville = local && name === "louisville";
+  const moody = /goth|moody|dark.romantic/i.test(positiveNotes(notes));
+  const classy = /classy|chic|elegant/i.test(positiveNotes(notes));
   const dinnerSearch = new URL("https://www.opentable.com/s");
   dinnerSearch.searchParams.set("term",where);
   dinnerSearch.searchParams.set("covers",String(Math.max(1,Math.min(100,count||1))));
@@ -74,15 +90,16 @@ export function shortlistIdeas(city: string, vibe: string, notes: string, count:
       {title:"Search group stays on Vrbo",url:webSearchUrl("Vrbo vacation rentals "+where),note:"Compare all-in totals and cancellation terms on the listing."}
     ] as Pick[] },
     { heading:"Where to eat", kind:"food" as const, items:[
-      search(vegan ? "Plant-based group dinner" : "Group-friendly dinner",vegan ? "vegan vegetarian group dinner restaurants":"group-friendly dinner restaurants","Ask about seating, deposits and dietary needs."),
+      search(vegan ? "Plant-based group dinner" : classy || moody ? "Intimate dinner for the group" : "Group-friendly dinner",vegan ? "vegan vegetarian group dinner restaurants":moody ? "candlelit intimate dinner restaurants" : classy ? "upscale intimate group dinner restaurants" : "group-friendly dinner restaurants","Ask about seating, deposits and dietary needs."),
       ...(!vegan && local ? [local.food] : []),
       ...(!vegan && palmSprings ? [{title:"Bar Cecil",url:"https://barcecil.com/",note:"Bistro and cocktails; check reservations and group size.",named:true}] : []),
       {title:"Look for a table on OpenTable",url:dinnerSearch.href,note:"Confirm the number of guests, date and time on OpenTable."},
       search("Brunch near your stay","brunch group reservations","Try a reservation or an easy walk-in backup.")
     ] as Pick[] },
     ...(!quietNight ? [{ heading:"Where to go out", kind:"nightlife" as const, items:[
+      ...(louisville ? [{title:"SEVEN Cocktails + Bourbon",url:"https://sevenlouisville.com/",note:"Steps from Mayan Café; serves nonalcoholic cocktails too.",named:true}] : []),
       ...(palmSprings ? [{title:"Bootlegger Tiki",url:"https://www.bootleggertiki.com/",note:"Small cocktail bar; verify seating for your group.",named:true}] : []),
-      search("Cocktail bars for groups","cocktail bars group seating","Confirm reservations, age rules and any minimum."),
+      search(moody ? "Low-lit cocktail lounges" : "Cocktail bars for groups",moody ? "candlelit cocktail lounge speakeasy" : "cocktail bars group seating","Confirm reservations, age rules and any minimum."),
       search("Live music for the group","live music venues","Check the venue calendar for your dates.")
     ] as Pick[] }] : []),
     { heading:"What to do", kind:"activity" as const, items:[

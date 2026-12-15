@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     if ((lat !== null || lon !== null) && (!lat?.trim() || !lon?.trim() || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lon)) || Math.abs(Number(lat)) > 90 || Math.abs(Number(lon)) > 180)) return Response.json({error:"Choose a valid destination."},{status:400});
     const [name,region,country] = city.split(",").map(x=>x.trim());
     const normalizeRegion=(s:string)=>s.trim().toLowerCase();
-    const regionNames: Record<string,string> = {ca:"california",tn:"tennessee",la:"louisiana",ny:"new york",tx:"texas",il:"illinois",nv:"nevada",fl:"florida",az:"arizona",co:"colorado",or:"oregon",wa:"washington",nc:"north carolina",ga:"georgia",mn:"minnesota",in:"indiana",oh:"ohio",sc:"south carolina",ma:"massachusetts",nj:"new jersey",ut:"utah",pa:"pennsylvania",mi:"michigan",wi:"wisconsin",va:"virginia",md:"maryland",mo:"missouri",nm:"new mexico"};
+    const regionNames: Record<string,string> = {ca:"california",tn:"tennessee",ky:"kentucky",la:"louisiana",ny:"new york",tx:"texas",il:"illinois",nv:"nevada",fl:"florida",az:"arizona",co:"colorado",or:"oregon",wa:"washington",nc:"north carolina",ga:"georgia",mn:"minnesota",in:"indiana",oh:"ohio",sc:"south carolina",ma:"massachusetts",nj:"new jersey",ut:"utah",pa:"pennsylvania",mi:"michigan",wi:"wisconsin",va:"virginia",md:"maryland",mo:"missouri",nm:"new mexico"};
     type Place = {latitude:number;longitude:number;name:string;admin1?:string;country?:string};
     let place: Place | undefined;
     if (lat !== null && lon !== null) place={latitude:Number(lat),longitude:Number(lon),name,admin1:region,country};

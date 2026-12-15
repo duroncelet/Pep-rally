@@ -15,7 +15,9 @@ export default function GeoInput({ value, place, onCity, onPlace, label = "Desti
   const query = value.trim();
   const searching = query.length >= 2 && place?.label !== query;
   const result = lookup?.query === query ? lookup : null;
-  const options = result?.options.length ? result.options : destinationMatches(query);
+  const localOptions=destinationMatches(query);
+  const knownLabels=new Set(localOptions.map(o=>o.label.toLowerCase()));
+  const options=[...localOptions,...(result?.options??[]).filter(o=>!knownLabels.has(o.label.toLowerCase()))].slice(0,10);
   const open = focused && !hidden && searching && options.length > 0;
 
   useEffect(() => {

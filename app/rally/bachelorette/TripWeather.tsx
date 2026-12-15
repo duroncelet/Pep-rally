@@ -1,14 +1,15 @@
 "use client";
 import { useEffect,useState } from "react";
-import { canCheckForecast, forecastForTrip, localIsoDate, palmSpringsClimateSource, tripNormals, type ForecastPeriod } from "./trip-weather";
+import { canCheckForecast, forecastForTrip, localIsoDate, tripNormals, type ForecastPeriod } from "./trip-weather";
 import type { ResolvedPlace } from "./planner";
 
 export default function TripWeather({city,start,end,place}:{city:string;start:string;end:string;place:ResolvedPlace|null}) {
   const today=localIsoDate();
   const near=Boolean(city.trim()&&canCheckForecast(start,end,today));
   const [result,setResult]=useState<{key:string;periods:ForecastPeriod[];error:boolean;updated?:string}|null>(null);
-  const lat=place?.label===city ? place.latitude : undefined;
-  const lon=place?.label===city ? place.longitude : undefined;
+  const aligned=place && (place.label===city || place.tripCity===city);
+  const lat=aligned ? place.latitude : undefined;
+  const lon=aligned ? place.longitude : undefined;
   const params=new URLSearchParams({city});
   if(lat!==undefined&&lon!==undefined){params.set("lat",String(lat));params.set("lon",String(lon));}
   const key=params.toString();
@@ -35,7 +36,7 @@ export default function TripWeather({city,start,end,place}:{city:string;start:st
       <div className="forecast-grid">{periods.map((p,i)=><article key={p.date+p.name+i}><b>{p.name} · {p.date}</b><strong>{p.temperature}°{p.unit}</strong><p>{p.forecast}</p><small>{p.rain!==null ? `Rain chance ${p.rain}%` : ""}</small></article>)}</div>
     </> : <>
       {near&&!current ? <p role="status">Checking for a forecast for your dates…</p> : near ? <p>{current?.error ? "The forecast isn’t available right now." : "A forecast for these dates isn’t available yet."}</p> : <p>Too early for a day-by-day forecast. Reopen your plan during the week before departure.</p>}
-      {normals.length ? <><p><b>Historical averages, not a forecast.</b> NOAA normals, 1991–2020, Palm Springs airport.</p>{normals.map(n=><div key={n.month}><p><b>{n.month}: {n.high}°F typical high · {n.low}°F typical low.</b></p><p>{n.tip}</p></div>)}<a href={palmSpringsClimateSource} target="_blank" rel="noreferrer">See source data ↗</a></> : <p>No verified seasonal averages are shown for this city. Leave room for layers and a backup until the forecast is available.</p>}
+      {normals.length ? <><p><b>Historical averages, not a forecast.</b> NOAA normals, 1991–2020.</p>{normals.map(n=><div key={n.month}><p><b>{n.month}: {n.high}°F typical high · {n.low}°F typical low.</b></p><p>{n.tip}</p></div>)}<a href={normals[0].source} target="_blank" rel="noreferrer">See source data ↗</a></> : <p>No verified seasonal averages are shown for this city. Leave room for layers and a backup until the forecast is available.</p>}
     </>}
   </article></section>;
 }

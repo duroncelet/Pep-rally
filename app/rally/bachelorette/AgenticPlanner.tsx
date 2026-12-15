@@ -4,6 +4,7 @@ import { type ItineraryArtifact } from "../../agentic/rally-runtime";
 import { createDraft } from "../../agentic/session";
 import { validTripDates } from "./destinations";
 import GeoInput from "./GeoInput";
+import TripDateNotice from "./TripDateNotice";
 import { customVibe, presetVibes } from "./recommendations";
 import type { ResolvedPlace } from "./planner";
 
@@ -37,7 +38,7 @@ export default function AgenticPlanner({ onApply, isSignedIn }: Props) {
     if (question.id === "headcount" && (!Number.isInteger(Number(answers.headcount)) || Number(answers.headcount) < 1 || Number(answers.headcount) > 100)) { setError("Enter a whole number from 1 to 100."); return; }
     if (question.id === "budget" && (!Number.isFinite(Number(answers.budget)) || Number(answers.budget) <= 0 || Number(answers.budget) > 100000)) { setError("Enter a budget greater than $0 and up to $100,000."); return; }
     if (index < questions.length - 1) { setIndex(index + 1); return; }
-    const complete = { ...answers, dates: `${answers.startDate} to ${answers.endDate}` };
+    const complete = { ...answers, city:place?.tripCity || answers.city, dates: `${answers.startDate} to ${answers.endDate}` };
     setBusy(true);
     try {
       const draft=createDraft(complete);
@@ -56,6 +57,7 @@ export default function AgenticPlanner({ onApply, isSignedIn }: Props) {
     {!started ? <div className="agent-start"><button className="primary" onClick={() => setStarted(true)}>Plan your weekend →</button></div> : <form className="agent-question" onSubmit={e => { e.preventDefault(); next(); }}>
       <small>QUESTION {index + 1} OF {questions.length}</small><h3 id="planner-question">{question.label}</h3>
       {question.id === "city" ? <GeoInput value={answers.city || ""} place={place} onCity={city=>answer("city",city)} onPlace={setPlace} label={question.label} autoFocus required/> : question.id === "dates" ? <div className="trip-fields"><label>Arrival date<input type="date" required value={answers.startDate || ""} onChange={e => answer("startDate", e.target.value)}/></label><label>Departure date<input type="date" min={answers.startDate} required value={answers.endDate || ""} onChange={e => answer("endDate", e.target.value)}/></label></div> : question.id === "vibe" ? <div className="agent-choices">{vibes.map(v => <button key={v} type="button" className={answers.vibe === v ? "selected" : ""} aria-pressed={answers.vibe === v} onClick={() => answer("vibe", v)}>{v}</button>)}</div> : <input key={question.id} aria-labelledby="planner-question" autoFocus required type={["budget", "headcount"].includes(question.id) ? "number" : "text"} min="1" step={question.id === "budget" ? "0.01" : "1"} value={answers[question.id] || ""} onChange={e => answer(question.id, e.target.value)} placeholder={question.placeholder}/>}
+      {question.id === "dates" && <TripDateNotice city={place?.tripCity || answers.city || ""} start={answers.startDate || ""} end={answers.endDate || ""}/>}
       {question.id === "vibe" && answers.vibe === customVibe && <label>What feels like her? <textarea autoFocus required maxLength={200} placeholder="She loves pottery and vegetarian food. No clubs." value={answers.vibeDetails || ""} onChange={e=>answer("vibeDetails",e.target.value)} /></label>}
       {question.id === "budget" && <p>In USD, excluding travel to the destination. This is a planning limit; you’ll add actual costs later.</p>}
       {error && <p role="alert">{error}</p>}

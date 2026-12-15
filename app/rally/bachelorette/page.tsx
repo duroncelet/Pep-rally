@@ -10,6 +10,7 @@ import { downloadOutcomePdf } from "../../download-pdf";
 import AgenticPlanner from "./AgenticPlanner";
 import TripIdeas from "./TripIdeas";
 import TripWeather from "./TripWeather";
+import TripDateNotice from "./TripDateNotice";
 import { customVibe, preferenceActivity } from "./recommendations";
 import SavedDraft from "./SavedDraft";
 import MoneySummary from "./MoneySummary";
@@ -341,6 +342,7 @@ ${unpickedSuggestions(suggestions).length ? unpickedSuggestions(suggestions).map
     {notice && <p role="status" className="trip-notice">{notice}</p>}
 
 
+    {tab === "plan" && <TripDateNotice city={city} start={startDate} end={endDate}/>}
     {tab === "plan" && <TripWeather city={city} start={startDate} end={endDate} place={place}/>}
     {tab === "plan" && <TripIdeas city={city} vibe={vibe} notes={brideTraits} count={guests.filter(g => g.rsvp !== "No").length} start={startDate} end={endDate}
       isSaved={(kind,url) => kind === "stay" ? stayOptions.some(s=>s.url===url) : venues.some(v=>v.url===url)}
