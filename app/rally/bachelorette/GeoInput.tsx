@@ -1,62 +1,60 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { ResolvedPlace } from "./planner";
+import { destinationMatches } from "./recommendations";
 
-// One location field: the buyer types a city, county, ZIP, or neighborhood
-// and picks a real place from live matches. The input resolves to a place
-// (name + coordinates), not a raw string — everything downstream keys off it.
-// Typing without picking still works: the city string is kept and the place
-// stays unresolved until a match is chosen.
-export default function GeoInput({ value, place, onCity, onPlace }: {
-  value: string;
-  place: ResolvedPlace | null;
-  onCity: (city: string) => void;
-  onPlace: (place: ResolvedPlace | null) => void;
+export default function GeoInput({ value, place, onCity, onPlace, label = "Destination", autoFocus, required }: {
+  value: string; place: ResolvedPlace | null; onCity: (city: string) => void;
+  onPlace: (place: ResolvedPlace | null) => void; label?: string; autoFocus?: boolean; required?: boolean;
 }) {
-  const [options, setOptions] = useState<ResolvedPlace[]>([]);
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [lookupError, setLookupError] = useState("");
-  const requestId = useRef(0);
+  const listId = useId();
+  const [lookup,setLookup] = useState<{query:string; options:ResolvedPlace[]; unavailable:boolean} | null>(null);
+  const [focused,setFocused] = useState(false);
+  const [hidden,setHidden] = useState(false);
+  const [active,setActive] = useState(-1);
+  const query = value.trim();
+  const searching = query.length >= 2 && place?.label !== query;
+  const result = lookup?.query === query ? lookup : null;
+  const options = result?.options.length ? result.options : destinationMatches(query);
+  const open = focused && !hidden && searching && options.length > 0;
 
   useEffect(() => {
-    const query = value.trim();
-    if (query.length < 2 || (place && place.label === query)) { setOptions([]); setOpen(false); return; }
-    const id = ++requestId.current;
-    setBusy(true); setLookupError("");
+    if (!searching) return;
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(`/api/party-geo?q=${encodeURIComponent(query)}`);
+        const response = await fetch(`/api/party-geo?q=${encodeURIComponent(query)}`, {signal:controller.signal});
         const data = await response.json();
-        if (id !== requestId.current) return;
-        if (!response.ok) { setLookupError(data.error || "Place lookup is unavailable."); setOptions([]); }
-        else { setOptions(data.places || []); setOpen(true); }
+        if (!controller.signal.aborted) setLookup({query,options:response.ok && Array.isArray(data.places) ? data.places : [],unavailable:!response.ok});
       } catch {
-        if (id === requestId.current) { setLookupError("Place lookup is unavailable right now."); setOptions([]); }
-      } finally { if (id === requestId.current) setBusy(false); }
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [value, place]);
+        if (!controller.signal.aborted) setLookup({query,options:[],unavailable:true});
+      }
+    },300);
+    return () => { clearTimeout(timer); controller.abort(); };
+  },[query,searching]);
+
+  function pick(option: ResolvedPlace) {
+    onCity(option.label); onPlace(option); setHidden(true); setActive(-1);
+  }
 
   return <div className="geo-input">
-    <input
-      aria-label="Destination"
-      value={value}
-      placeholder="City, county, ZIP, or neighborhood"
-      autoComplete="off"
-      role="combobox"
-      aria-expanded={open}
-      onChange={(e) => { onCity(e.target.value); if (place) onPlace(null); }}
-      onFocus={() => { if (options.length) setOpen(true); }}
-      onBlur={() => setTimeout(() => setOpen(false), 150)}
-      onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
-    />
-    {busy && <small>Finding places…</small>}
-    {place && <small className="geo-resolved">Resolved: {place.label} · {place.latitude.toFixed(2)}, {place.longitude.toFixed(2)}</small>}
-    {lookupError && !place && <small>{lookupError}</small>}
-    {open && options.length > 0 && <ul className="geo-options" role="listbox">
-      {options.map((option) => <li key={option.id}><button type="button" onMouseDown={(e) => { e.preventDefault(); onPlace(option); onCity(option.label); setOptions([]); setOpen(false); }}>{option.label}</button></li>)}
+    <input aria-label={label} value={value} placeholder="City, county, ZIP, or neighborhood"
+      autoComplete="off" autoFocus={autoFocus} required={required} maxLength={160} role="combobox" aria-autocomplete="list"
+      aria-expanded={open} aria-controls={open ? listId : undefined}
+      aria-activedescendant={open && options[active] ? `${listId}-${active}` : undefined}
+      onChange={e=>{onCity(e.target.value); if(place) onPlace(null); setHidden(false); setActive(-1);}}
+      onFocus={()=>{setFocused(true);setHidden(false);}} onBlur={()=>setFocused(false)}
+      onKeyDown={e=>{
+        if(e.key==="Escape"){setHidden(true);setActive(-1);return;}
+        if(!searching||!options.length)return;
+        if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();setHidden(false);setActive(i=>e.key==="ArrowDown"?(i+1)%options.length:i<=0 ? options.length-1 : i-1);}
+        if(e.key==="Enter"&&open&&options[active]){e.preventDefault();pick(options[active]);}
+      }} />
+    {focused && searching && !result && <small role="status">Finding places…</small>}
+    {place && <small className="geo-resolved">{place.label}</small>}
+    {focused && searching && result && !options.length && !hidden && <small>{result.unavailable ? "Lookup is unavailable. You can still use what you typed." : "No match. Try a nearby city, or use what you typed."}</small>}
+    {open && <ul id={listId} aria-label="Matching destinations" className="geo-options" role="listbox">
+      {options.map((option,i)=><li key={option.id} role="presentation"><button type="button" id={`${listId}-${i}`} role="option" aria-selected={active===i} tabIndex={-1} onPointerDown={e=>e.preventDefault()} onClick={()=>pick(option)}>{option.label}</button></li>)}
     </ul>}
-    {open && !options.length && !busy && value.trim().length >= 2 && <p className="geo-empty">No place matched “{value.trim()}”. Try a nearby city or a ZIP code — or keep typing, and the planner will use what you wrote.</p>}
   </div>;
 }

@@ -1,3 +1,4 @@
+import { customVibe, preferenceActivity } from "../rally/bachelorette/recommendations";
 import { destinationFor } from "../rally/bachelorette/destinations";
 export type AskBlock = { id: string; type: "ask"; prompt: string; inputKind: "text" | "choice" | "number"; choices?: string[]; required?: boolean };
 export type GenerateBlock = { id: string; type: "generate"; instruction: string };
@@ -65,7 +66,9 @@ export function generateBacheloretteArtifact(answers: Record<string, string>): I
   const headcount = num(answers.headcount, 6);
   const budget = num(answers.budget, 450);
   const vibe = answers.vibe || "Poolside & playful";
-  const destination = destinationFor(city);
+  const isCustom = vibe === customVibe;
+  const destination = isCustom ? undefined : destinationFor(city);
+  const customActivity = preferenceActivity(vibe, answers.vibeDetails);
   const lodging = Math.round(budget * .46);
   const food = Math.round(budget * .24);
   const activities = Math.round(budget * .2);
@@ -78,12 +81,12 @@ export function generateBacheloretteArtifact(answers: Record<string, string>): I
     "Crafty & cozy": "Creative workshop and cozy dinner in",
   };
   return {
-    title: `${vibe} weekend in ${city}`,
+    title: isCustom ? `A weekend in ${city}` : `${vibe} weekend in ${city}`,
     summary: `${dates} · ${headcount} people · $${budget.toLocaleString()} planning allowance per person, not a live price quote. ${destination ? `Research ${destination.activity.toLowerCase()}; keep ${destination.backup.toLowerCase()} as a backup.` : "Confirm local options before paying."}`,
     totalPerPerson: budget,
     days: [
       { label: "Day 1 · arrive gently", items: [{ time: "4:00 PM", title: "Check in + room plan", note: "Confirm access, groceries, sleeping arrangements, and the cancellation contact.", estimatedCost: lodging }, { time: "7:30 PM", title: "Welcome dinner", note: "Choose a flexible reservation close to the stay.", estimatedCost: Math.round(food * .35) }] },
-      { label: "Day 2 · the main day", items: [{ time: "10:30 AM", title: "Slow breakfast", note: "Keep the morning forgiving for different arrival energy.", estimatedCost: Math.round(food * .2) }, { time: "1:00 PM", title: destination && !["Wellness & slow", "Crafty & cozy"].includes(vibe) ? destination.activity : signature[vibe] || signature["Poolside & playful"], note: destination ? `Backup: ${destination.backup}. Check availability and the all-in price before booking.` : "Shortlist one primary option and one weather-safe backup before booking.", estimatedCost: activities }, { time: "7:30 PM", title: "Celebration dinner", note: "Verify dietary needs, deposit policy, gratuity, and transportation.", estimatedCost: food - Math.round(food * .35) - Math.round(food * .2) }] },
+      { label: "Day 2 · the main day", items: [{ time: "10:30 AM", title: "Slow breakfast", note: "Keep the morning forgiving for different arrival energy.", estimatedCost: Math.round(food * .2) }, { time: "1:00 PM", title: isCustom ? customActivity.title : destination && !["Wellness & slow", "Crafty & cozy"].includes(vibe) ? destination.activity : signature[vibe] || signature["Poolside & playful"], note: destination ? `Backup: ${destination.backup}. Check availability and the all-in price before booking.` : "Shortlist one primary option and one weather-safe backup before booking.", estimatedCost: activities }, { time: "7:30 PM", title: isCustom && /\b(?:vegan|vegetarian|plant.based)\b/i.test(answers.vibeDetails || "") ? "Plant-based celebration dinner" : "Celebration dinner", note: "Verify dietary needs, deposit policy, gratuity, and transportation.", estimatedCost: food - Math.round(food * .35) - Math.round(food * .2) }] },
       { label: "Day 3 · close the loop", items: [{ time: "10:30 AM", title: "Brunch + departures", note: `Leave about $${Math.max(0, buffer)} per person uncommitted for fees, rides, or changes.`, estimatedCost: 0 }] },
     ],
     bookingList: ["Stay with flexible cancellation", "Saturday activity plus backup", "Celebration dinner", "Safe late-night transportation", "Dietary and accessibility confirmations"],
