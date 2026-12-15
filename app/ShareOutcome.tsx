@@ -29,6 +29,7 @@ export default function ShareOutcome({ rallySlug, document, input, label, hint, 
   useEffect(() => { setOrigin(location.origin); latestOutcome(rallySlug).then(setMeta).catch(() => setMeta(null)).finally(() => setChecked(true)); }, [rallySlug]);
   useEffect(() => { if (!titleTouched) setPageTitle(document.title); }, [document.title, titleTouched]);
 
+  const isBachelorette = rallySlug === "bachelorette-blueprint";
   const sharedDocument = { ...document, title: pageTitle.trim() || document.title };
   const stale = Boolean(meta?.isPublic && savedSnapshot && savedSnapshot !== JSON.stringify(sharedDocument));
 
@@ -77,10 +78,18 @@ export default function ShareOutcome({ rallySlug, document, input, label, hint, 
     finally { setEmailBusy(false); }
   }
 
-  return <section className="rally-content outcome-preview"><div className="workspace-intro"><div><h2>{label}</h2><p>{hint}</p></div></div>
-    {!checked ? <p>Checking for a shared page…</p> : <>
-      <label>Page title<input value={pageTitle} maxLength={160} onChange={(event) => { setPageTitle(event.target.value); setTitleTouched(true); }} /></label>
+  const shareFields = <>
+    <label>Page title<input value={pageTitle} maxLength={160} onChange={(event) => { setPageTitle(event.target.value); setTitleTouched(true); }} /></label>
       {meta?.isPublic && origin && <label>Your shared link<input readOnly value={`${origin}/s/${meta.slug}`} onFocus={(event) => event.target.select()} /></label>}
+  </>;
+  const pdfControls = <>
+    <label>Email the PDF<input type="email" value={emailTo} placeholder="name@example.com" onChange={(event) => setEmailTo(event.target.value)} /></label>
+    <div className="rally-actions"><button onClick={emailPacket} disabled={emailBusy}>{emailBusy ? "Preparing…" : "Download + email PDF"}</button></div>
+    <p>The packet downloads first. Attach it to the email draft that opens.</p>
+  </>;
+  return <section className={`rally-content outcome-preview${isBachelorette ? " bach-share-hq" : ""}`}><div className="workspace-intro"><div><h2>{label}</h2><p>{hint}</p></div></div>
+    {!checked ? <p>Checking for a shared page…</p> : <>
+      {isBachelorette ? <div className="share-outcome-fields">{shareFields}</div> : shareFields}
       <div className="rally-actions">
         {meta?.isPublic && <button onClick={copy}>Copy link</button>}
         <button className="primary" onClick={share} disabled={busy}>{busy ? "Saving…" : meta?.isPublic ? "Update shared page" : "Create shareable link"}</button>
@@ -89,9 +98,7 @@ export default function ShareOutcome({ rallySlug, document, input, label, hint, 
       {confirmingRevoke && <p>Revoke this link? It will stop working immediately. <button onClick={revoke} disabled={busy}>Yes, revoke it</button> <button onClick={() => setConfirmingRevoke(false)} disabled={busy}>Keep it</button></p>}
       {stale && <p>Plans changed since the last share — update the link to refresh the page.</p>}
       <p>Anyone with the link can read the page. Your workspace stays private. Sign-in is required to create the link.</p>
-      <label>Email the PDF<input type="email" value={emailTo} placeholder="name@example.com" onChange={(event) => setEmailTo(event.target.value)} /></label>
-      <div className="rally-actions"><button onClick={emailPacket} disabled={emailBusy}>{emailBusy ? "Preparing…" : "Download + email PDF"}</button></div>
-      <p>The packet downloads first — attach it to the email draft that opens.</p>
+      {isBachelorette ? <details className="bach-share-pdf"><summary>Prefer to email a PDF?</summary>{pdfControls}</details> : pdfControls}
     </>}
     {status && <p role="status">{status}</p>}
   </section>;
