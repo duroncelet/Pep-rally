@@ -1,0 +1,20 @@
+/* Bachelorette brief: let the trip details feel like filled-in words. */
+.bach-room .bach-plan-brief{padding:0 0 1.1rem;max-width:52rem}
+.bach-room .bach-plan-brief small,.bach-room .bach-plan-picks li small{letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;font-weight:700}
+.bach-room .bach-plan-brief h2{font-size:clamp(1.65rem,4vw,2.65rem);line-height:1.14;font-weight:600;margin:.45rem 0 .65rem;overflow-wrap:anywhere}
+.bach-room .bach-plan-brief h2 strong{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.16em;color:#335947}
+.bach-room .bach-plan-picks ol{display:grid;gap:0;padding:0;margin:1.25rem 0;list-style:none}
+.bach-room .bach-plan-picks li{padding:1rem 0;border-top:1px solid #ddd3c4;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55rem 1rem;align-items:start}
+.bach-room .bach-plan-picks h4{font:700 clamp(1.25rem,3vw,1.65rem)/1.2 "Fraunces",Georgia,serif;margin:.25rem 0}
+.bach-room .bach-plan-picks p{margin:.4rem 0}
+.bach-room .bach-nightly-target{display:grid;gap:.35rem;max-width:19rem;margin-top:1rem;font-weight:600}
+.bach-room .bach-share-hq{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.bach-room .bach-share-hq .share-outcome-fields{display:grid;gap:.8rem;margin:.9rem 0 1rem}
+.bach-room .bach-share-hq label{min-width:0;display:grid;gap:.35rem;font-weight:650}
+.bach-room .bach-share-hq input{box-sizing:border-box;width:100%;max-width:100%;min-width:0;font-size:1rem;padding:.7rem .75rem}
+.bach-room .bach-share-hq .rally-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.bach-room .bach-share-hq .rally-actions button{max-width:100%;white-space:normal}
+.bach-room .bach-share-pdf{border-top:1px solid #ddd3c4;padding-top:.8rem;margin-top:.85rem}
+.bach-room .bach-share-pdf summary{cursor:pointer;font-weight:650}
+.bach-room .bach-share-pdf[open] label{margin-top:.75rem}
+@media(max-width:480px){.bach-room .bach-plan-picks li{grid-template-columns:minmax(0,1fr)}.bach-room .bach-plan-picks li button{justify-self:start}.bach-room .bach-share-hq .rally-actions .primary{width:100%}}
