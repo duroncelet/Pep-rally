@@ -10,6 +10,7 @@ export type ResolvedPlace = {
   latitude: number;
   longitude: number;
   label: string;
+  tripCity?: string;
 };
 
 export type SuggestionStatus = "todo" | "picked" | "skipped";

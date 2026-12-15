@@ -1,13 +1,26 @@
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const city = new URL(request.url).searchParams.get("city")?.trim() || "";
+  const params = new URL(request.url).searchParams;
+  const city = params.get("city")?.trim() || "";
   if (city.length < 2 || city.length > 100) return Response.json({ error: "Enter a city and state or country." }, { status: 400 });
   const headers = { "User-Agent": "PepRally (https://peprally.fun)", Accept: "application/geo+json" };
   try {
-    const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`, { signal: AbortSignal.timeout(10000) });
-    const geoData = await geo.json() as { results?: Array<{ latitude: number; longitude: number; name: string; admin1?: string; country?: string }> };
-    const place = geoData.results?.[0];
+    const lat = params.get("lat"), lon = params.get("lon");
+    if ((lat !== null || lon !== null) && (!lat?.trim() || !lon?.trim() || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lon)) || Math.abs(Number(lat)) > 90 || Math.abs(Number(lon)) > 180)) return Response.json({error:"Choose a valid destination."},{status:400});
+    const [name,region,country] = city.split(",").map(x=>x.trim());
+    const normalizeRegion=(s:string)=>s.trim().toLowerCase();
+    const regionNames: Record<string,string> = {ca:"california",tn:"tennessee",ky:"kentucky",la:"louisiana",ny:"new york",tx:"texas",il:"illinois",nv:"nevada",fl:"florida",az:"arizona",co:"colorado",or:"oregon",wa:"washington",nc:"north carolina",ga:"georgia",mn:"minnesota",in:"indiana",oh:"ohio",sc:"south carolina",ma:"massachusetts",nj:"new jersey",ut:"utah",pa:"pennsylvania",mi:"michigan",wi:"wisconsin",va:"virginia",md:"maryland",mo:"missouri",nm:"new mexico"};
+    type Place = {latitude:number;longitude:number;name:string;admin1?:string;country?:string};
+    let place: Place | undefined;
+    if (lat !== null && lon !== null) place={latitude:Number(lat),longitude:Number(lon),name,admin1:region,country};
+    else {
+      const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=8&language=en&format=json`,{signal:AbortSignal.timeout(10000)});
+      if(!geo.ok)throw new Error("geocoding");
+      const {results=[]}=await geo.json() as {results?:Place[]};
+      const expanded=region ? (Object.hasOwn(regionNames,normalizeRegion(region)) ? regionNames[normalizeRegion(region)] : normalizeRegion(region)) : "";
+      place=results.find(x=>(!region || normalizeRegion(x.admin1||"")===expanded || (!country && normalizeRegion(x.country||"")===expanded)) && (!country || normalizeRegion(x.country||"")===normalizeRegion(country)));
+    }
     if (!place) return Response.json({ error: `We could not find “${city}”. Try adding a state or country.` }, { status: 404 });
     const point = await fetch(`https://api.weather.gov/points/${place.latitude},${place.longitude}`, { headers, signal: AbortSignal.timeout(10000) });
     if (!point.ok) return Response.json({ error: "National Weather Service forecasts are only available for U.S. locations. Use the official forecast for this destination." }, { status: 422 });

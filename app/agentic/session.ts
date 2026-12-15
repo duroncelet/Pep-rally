@@ -1,5 +1,6 @@
 import { generateBacheloretteArtifact, reviseBacheloretteArtifact, type ItineraryArtifact } from './rally-runtime';
 import { validTripDates } from '../rally/bachelorette/destinations';
+import { customVibe, presetVibes } from '../rally/bachelorette/recommendations';
 
 export function validateAnswers(input: unknown): Record<string,string> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Add your trip details.');
@@ -12,7 +13,11 @@ export function validateAnswers(input: unknown): Record<string,string> {
   if(!validTripDates(answers.startDate,answers.endDate)) throw new Error('Choose valid arrival and departure dates, no more than 31 days apart.');
   if(!Number.isInteger(Number(answers.headcount)) || Number(answers.headcount)<1 || Number(answers.headcount)>100) throw new Error('Choose 1–100 guests.');
   if(!Number.isFinite(Number(answers.budget)) || Number(answers.budget)<=0 || Number(answers.budget)>100000) throw new Error('Choose a budget greater than $0 and at most $100,000.');
-  if(!['Poolside & playful','Foodie & fabulous','Wellness & slow','Big night out','Crafty & cozy'].includes(answers.vibe)) throw new Error('Choose one of the listed vibes.');
+  if(![...presetVibes,customVibe].includes(answers.vibe as typeof presetVibes[number] | typeof customVibe)) throw new Error('Choose one of the listed vibes.');
+  if(answers.vibe === customVibe) {
+    if(typeof source.vibeDetails !== 'string' || !source.vibeDetails.trim() || source.vibeDetails.length > 200) throw new Error('Describe what feels like her in 200 characters or fewer.');
+    answers.vibeDetails = source.vibeDetails.trim();
+  }
   answers.dates=`${answers.startDate} to ${answers.endDate}`;
   return answers;
 }
