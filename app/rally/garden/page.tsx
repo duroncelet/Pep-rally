@@ -223,7 +223,7 @@ export default function GardenRally() {
     </section>}
 
     {tab === "plan" && <OutcomePreview document={gardenDocument} label="Keep your garden plan" privacy="A printable map, planting dates and care list. Your private journal is left out."/>}
-    {tab === "plan" && <ShareOutcome rallySlug="garden-planner" document={gardenDashboard} label="Garden page link" hint="One link for the season: layout, planting calendar, care tasks, and forecast. Update the same link as the garden changes. Your journal stays private."/>}
+    {tab === "plan" && <ShareOutcome onSignInRequired={() => keepThisRally()} rallySlug="garden-planner" document={gardenDashboard} label="Garden page link" hint="One link for the season: layout, planting calendar, care tasks, and forecast. Update the same link as the garden changes. Your journal stays private."/>}
     {tab === "plan" && <PlotEditor plots={plots} crops={crops} onChange={setPlots}/>}
     {tab === 'calendar' && <PlantingCalendar profile={growingProfile} onProfile={setGrowingProfile} timings={timings} onTimings={setTimings} crops={crops} onAdd={crop=>setCrops(current=>current.includes(crop)?current:[...current,crop])} location={location} sun={sun} onLog={(date,note)=>setJournal(current=>current.some(e=>e.date===date&&e.note===note)?current:[{id:crypto.randomUUID(),date,note,kind:'Planted'},...current])} onTask={(date,text)=>setTasks(current=>current.some(t=>t.text===text&&t.timing===date)?current:[...current,{id:crypto.randomUUID(),text,timing:date,done:false}])}/>}
 

@@ -60,3 +60,23 @@ test('the email draft rejects malformed recipients and header injection', () => 
   assert.throws(() => packetEmailDraft({ to: 'dana@example.com', title: '' }));
   assert.throws(() => packetEmailDraft({ to: 'dana@example.com', title: 'x'.repeat(161) }));
 });
+
+test('a signed-out share preserves the two Original drafts through sign-in', async () => {
+  const { OutcomeSignInRequired, saveOutcome } = await import('../app/save-outcome.ts');
+  const previousFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => Response.json({ signIn: '/sign-in?redirect_url=%2F' }, { status: 401 });
+    await assert.rejects(saveOutcome({ rallySlug: 'bachelorette-blueprint', title: doc.title, document: doc, isPublic: true }), OutcomeSignInRequired);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+  const share = readFileSync(new URL('../app/ShareOutcome.tsx', import.meta.url), 'utf8');
+  assert.match(share, /error instanceof OutcomeSignInRequired/);
+  assert.match(share, /if \(onSignInRequired\) onSignInRequired\(\)/);
+  for (const [workspace, draftKey] of [['bachelorette', 'pep-rally-bach-signin-draft'], ['garden', 'pep-rally-garden-draft']]) {
+    const source = readFileSync(new URL(`../app/rally/${workspace}/page.tsx`, import.meta.url), 'utf8');
+    assert.match(source, /<ShareOutcome onSignInRequired=\{\(\) => keepThisRally\(\)\}/);
+    assert.ok(source.includes(`sessionStorage.setItem("${draftKey}"`));
+    assert.ok(source.includes(`sessionStorage.getItem("${draftKey}"`));
+  }
+});

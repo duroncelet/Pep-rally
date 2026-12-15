@@ -56,7 +56,7 @@ test("ships the homepage waitlist: band, public POST route, D1 storage", async (
   assert.match(form, /Paid Rallies aren’t on sale yet\./);
   assert.match(form, /Join the creator waitlist/);
   assert.match(form, /fetch\("\/api\/waitlist", \{\s*method: "POST"/);
-  assert.match(form, /JSON\.stringify\(\{ email, source: "homepage", audience \}\)/);
+  assert.match(form, /JSON\.stringify\(\{ email, source, audience \}\)/);
   assert.match(form, /type="email"\s+required/);
   assert.match(form, /You're on the list\. You'll get first access when paid Rallies open, plus launch updates\./);
   assert.match(form, /You're already on the list\./);

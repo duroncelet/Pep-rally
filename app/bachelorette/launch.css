@@ -1,0 +1,11 @@
+/* A focused, mobile-friendly entry page for the free planner. */
+.bach-launch .bach-launch-hero { align-items: center; gap: clamp(24px, 6vw, 90px); }
+.bach-launch .bach-launch-hero h1 { max-width: 12ch; font-size: clamp(43px, 6vw, 82px); }
+.bach-launch .bach-launch-note { font-size: 0.95rem; max-width: 38ch; }
+.bach-launch .bach-launch-example { background: #ffe9a9; margin: 0; min-width: 0; }
+.bach-launch .bach-launch-example h2 { font-family: Georgia, serif; font-size: clamp(29px, 4vw, 44px); margin: 10px 0 0; }
+.bach-launch .bach-launch-example dl { margin: 18px 0; }
+.bach-launch .bach-launch-example dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 7px 0; }
+.bach-launch .bach-launch-example dd { margin: 0; text-align: right; white-space: nowrap; }
+.bach-launch .bach-launch-total { border-top: 1px solid currentColor; font-weight: 700; }
+.bach-launch .bach-launch-updates { width: min(100% - 40px, 780px); margin: 0 auto 40px; }

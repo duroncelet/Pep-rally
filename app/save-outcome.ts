@@ -1,7 +1,11 @@
-import type { OutcomeDocument } from "./outcome-document";
+import type { OutcomeDocument } from "./outcome-document.ts";
 
 export type SavedOutcomeMeta = { id: string; slug: string; title: string; isPublic: boolean; updatedAt: string };
 export type SaveOutcomeResult = { id: string; slug: string; url: string; isPublic: boolean };
+
+export class OutcomeSignInRequired extends Error {
+  constructor() { super("Sign in to save this outcome."); }
+}
 
 async function readError(response: Response, fallback: string): Promise<string> {
   const data = await response.json().catch(() => null);
@@ -13,11 +17,7 @@ async function readError(response: Response, fallback: string): Promise<string> 
 // opts into sharing. Returns the public path (/s/<slug>) when shared.
 export async function saveOutcome(input: { id?: string; rallySlug: string; title: string; document: OutcomeDocument; isPublic?: boolean; input?: unknown }): Promise<SaveOutcomeResult> {
   const response = await fetch("/api/outcomes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
-  if (response.status === 401) {
-    const data = await response.json().catch(() => null);
-    if ((data as { signIn?: string } | null)?.signIn) window.location.href = (data as { signIn: string }).signIn;
-    throw new Error("Sign in to save this outcome.");
-  }
+  if (response.status === 401) throw new OutcomeSignInRequired();
   if (!response.ok) throw new Error(await readError(response, "The outcome could not be saved."));
   return response.json();
 }

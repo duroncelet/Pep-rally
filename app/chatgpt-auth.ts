@@ -1,5 +1,6 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { accountAuthConfigured } from "./account-config";
 
 // Kept as a compatibility name while the rest of the application migrates.
 // Identity now comes from Pep Rally's Clerk account, not the prototype host.
@@ -14,6 +15,7 @@ const SIGN_IN_PATH = "/sign-in";
 const SIGN_OUT_PATH = "/sign-out";
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
+  if (!accountAuthConfigured()) return null;
   const { userId } = await auth();
   if (!userId) return null;
 

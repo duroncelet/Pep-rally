@@ -1,11 +1,10 @@
 "use client";
 import { useRef, useState } from "react";
-import { useUser } from "@clerk/nextjs";
 import { type ItineraryArtifact } from "../../agentic/rally-runtime";
 import { createDraft } from "../../agentic/session";
 import { validTripDates } from "./destinations";
 
-type Props = { onApply: (artifact: ItineraryArtifact, answers: Record<string, string>) => void };
+type Props = { isSignedIn: boolean; onApply: (artifact: ItineraryArtifact, answers: Record<string, string>) => void };
 const questions = [
   { id: "bride", label: "Who are we celebrating?", placeholder: "Her name" },
   { id: "city", label: "Where are you going?", placeholder: "Any city, with state or country" },
@@ -16,18 +15,17 @@ const questions = [
 ];
 const vibes = ["Poolside & playful", "Foodie & fabulous", "Wellness & slow", "Big night out", "Crafty & cozy"];
 
-export default function AgenticPlanner({ onApply }: Props) {
+export default function AgenticPlanner({ onApply, isSignedIn }: Props) {
   const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const { isSignedIn, isLoaded } = useUser();
   const pending = useRef<{body:string;key:string} | null>(null);
   const question = questions[index];
   function answer(id: string, value: string) { setAnswers(current => ({ ...current, [id]: value })); setError(""); }
   async function next() {
-    if(busy || !isLoaded) return;
+    if(busy) return;
     if (question.id === "dates") {
       if (!validTripDates(answers.startDate || "", answers.endDate || "")) { setError("Choose valid dates, with departure on or after arrival and no more than 31 days apart."); return; }
     } else if (!answers[question.id]?.trim()) { setError("Add an answer to continue."); return; }
@@ -55,7 +53,7 @@ export default function AgenticPlanner({ onApply }: Props) {
       {question.id === "dates" ? <div className="trip-fields"><label>Arrival date<input type="date" required value={answers.startDate || ""} onChange={e => answer("startDate", e.target.value)}/></label><label>Departure date<input type="date" min={answers.startDate} required value={answers.endDate || ""} onChange={e => answer("endDate", e.target.value)}/></label></div> : question.id === "vibe" ? <div className="agent-choices">{vibes.map(v => <button key={v} type="button" className={answers.vibe === v ? "selected" : ""} aria-pressed={answers.vibe === v} onClick={() => answer("vibe", v)}>{v}</button>)}</div> : <input key={question.id} aria-labelledby="planner-question" autoFocus required type={["budget", "headcount"].includes(question.id) ? "number" : "text"} min="1" step={question.id === "budget" ? "0.01" : "1"} value={answers[question.id] || ""} onChange={e => answer(question.id, e.target.value)} placeholder={question.placeholder}/>}
       {question.id === "budget" && <p>In USD, excluding travel to the destination. This is a planning limit; you’ll add actual costs later.</p>}
       {error && <p role="alert">{error}</p>}
-      <div className="rally-actions">{index > 0 && <button disabled={busy} type="button" onClick={() => { setIndex(index - 1); setError(""); }}>Back</button>}<button disabled={busy || !isLoaded} className="primary" type="submit">{busy ? 'Saving your draft…' : index === questions.length - 1 ? "Create my weekend →" : "Continue →"}</button></div>
+      <div className="rally-actions">{index > 0 && <button disabled={busy} type="button" onClick={() => { setIndex(index - 1); setError(""); }}>Back</button>}<button disabled={busy} className="primary" type="submit">{busy ? 'Saving your draft…' : index === questions.length - 1 ? "Create my weekend →" : "Continue →"}</button></div>
     </form>}
   </section>;
 }

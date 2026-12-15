@@ -1,13 +1,11 @@
 "use client";
 import { useState } from 'react';
-import { useUser } from '@clerk/nextjs';
 import type { ItineraryArtifact } from '../../agentic/rally-runtime';
 type Draft={session_id:string;version:number;revision_count:number;artifact:ItineraryArtifact;answers:Record<string,string>};
 export default function SavedDraft({onApply}:{onApply:(artifact:ItineraryArtifact,answers:Record<string,string>)=>void}) {
-  const {isSignedIn}=useUser(); const [draft,setDraft]=useState<Draft|null>(null);
+  const [draft,setDraft]=useState<Draft|null>(null);
   const [feedback,setFeedback]=useState(''); const [busy,setBusy]=useState(false); const [error,setError]=useState('');
   const [replace,setReplace]=useState(false);
-  if(!isSignedIn) return null;
   async function request(revise=false) {
     if(busy) return; setBusy(true); setError('');
     try {

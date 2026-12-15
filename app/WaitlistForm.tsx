@@ -17,14 +17,22 @@ const copy = {
   },
 };
 
+const plannerCopy = {
+  heading: "Get Pep Rally updates",
+  description: "Get an email when we add new planning and sharing features.",
+  button: "Get updates",
+  success: "You're on the list for Pep Rally updates.",
+};
+
 const fallbackError = "Something went wrong — try again in a minute.";
 
-export default function WaitlistForm({ audience }: { audience: keyof typeof copy }) {
+export default function WaitlistForm({ audience, source = "homepage" }: { audience: keyof typeof copy; source?: "homepage" | "bachelorette-launch" }) {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
   const [error, setError] = useState("");
-  const { heading, description, button, success } = copy[audience];
+  const isPlanner = source === "bachelorette-launch" && audience === "buyer";
+  const { heading, description, button, success } = isPlanner ? plannerCopy : copy[audience];
 
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,7 +44,7 @@ export default function WaitlistForm({ audience }: { audience: keyof typeof copy
       const response = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, source: "homepage", audience }),
+        body: JSON.stringify({ email, source, audience }),
       });
       if (response.status === 201) {
         setDone(success);
@@ -60,7 +68,7 @@ export default function WaitlistForm({ audience }: { audience: keyof typeof copy
         <p>{description}</p>
       </div>
       {!done && (
-        <form onSubmit={join} aria-label={audience === "creator" ? "Creator waitlist" : "Paid Rallies waitlist"}>
+        <form onSubmit={join} aria-label={isPlanner ? "Pep Rally updates" : audience === "creator" ? "Creator waitlist" : "Paid Rallies waitlist"}>
           <label>
             Email address
             <input

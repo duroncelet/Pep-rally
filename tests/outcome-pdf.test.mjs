@@ -66,7 +66,19 @@ test('PDF route checks purchase and rejects a forged paid document', async () =>
   assert.notEqual(generated.getTitle(), garden.title, 'the supplied garden document must not be used for a paid PDF');
 });
 
-test('PDF route keeps free Rallies open without authentication', async () => {
-  const free = await createOutcomePdfPost(async () => { throw new Error('Free Rally should not need access lookup'); })(new Request('https://example.test/api/outcome-pdf', { method: 'POST', body: JSON.stringify({ rallySlug: 'bachelorette', doc: bachelorette }) }));
-  assert.equal(free.status, 200);
+test('free workbook downloads and Download + email PDF both use the real route without auth', async () => {
+  let accessChecks = 0;
+  const post = createOutcomePdfPost(async () => { accessChecks++; throw new Error('Free Rally should not need access lookup'); });
+  for (const [rallySlug, doc] of [
+    ['bachelorette', bachelorette], ['bachelorette-blueprint', bachelorette],
+    ['garden', garden], ['garden-planner', garden],
+  ]) {
+    const response = await post(new Request('https://example.test/api/outcome-pdf', { method: 'POST', body: JSON.stringify({ rallySlug, doc }) }));
+    assert.equal(response.status, 200, rallySlug);
+    const output = await PDFDocument.load(await response.arrayBuffer());
+    assert.equal(output.getTitle(), doc.title);
+  }
+  const unknown = await post(new Request('https://example.test/api/outcome-pdf', { method: 'POST', body: JSON.stringify({ rallySlug: 'not-a-rally', doc: garden }) }));
+  assert.equal(unknown.status, 404);
+  assert.equal(accessChecks, 0);
 });
