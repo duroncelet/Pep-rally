@@ -16,6 +16,10 @@ test("only the existing secret unlocks a short-lived HttpOnly cookie; expired an
  const unlock=(provided,origin=base)=>request("/_staging/unlock",{method:"POST",headers:{origin,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({key:provided})});
  assert.equal((await stagingGate(unlock("b".repeat(64)),env,now)).status,401);
  assert.equal((await stagingGate(unlock(key,"https://evil.example"),env,now)).status,403);
+ assert.equal((await stagingGate(unlock(key,"null"),env,now)).status,403);
+ const login=await stagingGate(request("/rally/bachelorette",{headers:{accept:"text/html"}}),env,now);
+ assert.equal(login.headers.get("referrer-policy"),"same-origin");
+ assert.match(await login.text(),/method="post" action="\/_staging\/unlock"/);
  const r=await stagingGate(unlock(key),env,now);assert.equal(r.status,303);
  const cookie=r.headers.get("set-cookie");assert.match(cookie,/Secure; HttpOnly; SameSite=Lax/);assert.ok(!cookie.includes(key));
  const session=cookie.split(";")[0];assert.equal(await stagingGate(request("/api/party-hub",{headers:{cookie:session}}),env,now),null);
