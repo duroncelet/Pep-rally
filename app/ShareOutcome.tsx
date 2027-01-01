@@ -10,7 +10,7 @@ import { packetEmailDraft } from "./email-packet";
 // it, updates the same link as plans change, revokes it, or emails the PDF
 // packet. The workspace itself stays private; only the saved snapshot
 // renders at the link.
-export default function ShareOutcome({ rallySlug, document, input, label, hint, onSignInRequired }: { rallySlug: string; document: OutcomeDocument; input?: unknown; label: string; hint: string; onSignInRequired?: () => void }) {
+export default function ShareOutcome({ rallySlug, document, input, label, hint, onSignInRequired, blockedReason }: { rallySlug: string; document: OutcomeDocument; input?: unknown; label: string; hint: string; onSignInRequired?: () => void; blockedReason?:string }) {
   const [meta, setMeta] = useState<SavedOutcomeMeta | null>(null);
   const [checked, setChecked] = useState(false);
   const [origin, setOrigin] = useState("");
@@ -34,6 +34,7 @@ export default function ShareOutcome({ rallySlug, document, input, label, hint, 
   const stale = Boolean(meta?.isPublic && savedSnapshot && savedSnapshot !== JSON.stringify(sharedDocument));
 
   async function share() {
+    if(blockedReason)return;
     setBusy(true); setStatus("");
     try {
       const result = await saveOutcome({ id: meta?.id, rallySlug, title: sharedDocument.title, document: sharedDocument, input, isPublic: true });
@@ -93,10 +94,11 @@ export default function ShareOutcome({ rallySlug, document, input, label, hint, 
       <div className="rally-actions">
         {meta?.isPublic && <button onClick={copy}>Copy link</button>}
         {isBachelorette && meta?.isPublic && origin && <a href={"https://wa.me/?text="+encodeURIComponent(meta.title+" · Here is our itinerary: "+origin+"/s/"+meta.slug)} target="_blank" rel="noreferrer">Share Trip HQ in WhatsApp ↗</a>}
-        <button className="primary" onClick={share} disabled={busy}>{busy ? "Saving…" : meta?.isPublic ? "Update shared page" : "Create shareable link"}</button>
+        <button className="primary" onClick={share} disabled={busy||Boolean(blockedReason)}>{busy ? "Saving…" : meta?.isPublic ? "Update shared page" : "Create shareable link"}</button>
         {meta?.isPublic && <button onClick={() => setConfirmingRevoke(true)} disabled={busy}>Revoke link</button>}
       </div>
       {confirmingRevoke && <p>Revoke this link? It will stop working immediately. <button onClick={revoke} disabled={busy}>Yes, revoke it</button> <button onClick={() => setConfirmingRevoke(false)} disabled={busy}>Keep it</button></p>}
+      {blockedReason&&<p role="status">{blockedReason}</p>}
       {stale && <p>Plans changed since the last share — update the link to refresh the page.</p>}
       <p>Anyone with the link can read the page. Your workspace stays private. Sign-in is required to create the link.</p>
       {isBachelorette ? <details className="bach-share-pdf"><summary>Prefer to email a PDF?</summary>{pdfControls}</details> : pdfControls}

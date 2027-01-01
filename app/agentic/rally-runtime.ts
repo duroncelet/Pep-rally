@@ -1,6 +1,6 @@
-import { customVibe, preferenceActivity } from "../rally/bachelorette/recommendations";
+import { customVibe, preferenceActivity } from "../rally/bachelorette/recommendations.ts";
 import { localizeItinerary } from "../rally/bachelorette/initial-plan.ts";
-import { destinationFor } from "../rally/bachelorette/destinations";
+import { destinationFor } from "../rally/bachelorette/destinations.ts";
 export type AskBlock = { id: string; type: "ask"; prompt: string; inputKind: "text" | "choice" | "number"; choices?: string[]; required?: boolean };
 export type GenerateBlock = { id: string; type: "generate"; instruction: string };
 export type ReviseBlock = { id: string; type: "revise"; instruction: string; maxRevisions: number; preserveUnchanged: boolean };
