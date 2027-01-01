@@ -252,7 +252,7 @@ export default function BacheloretteRally() {
       const url=URL.createObjectURL(new Blob([portableTripHtml(weekendDocument)],{type:"text/html"}));
       const a=document.createElement("a");a.href=url;a.download=safeFileName(partyName)+"-mini-app.html";a.click();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
-      setNotice("Mini-app downloaded. Open the file in a browser, edit it, then download an updated copy. It is separate from this saved Rally.");
+      setNotice("Mini-app downloaded. Open it in a browser for a standalone Trip HQ with itinerary, booking links, packing checklist, edit mode and print/PDF. Download updates to keep them; this copy does not sync to Pep Rally.");
     }catch(e){setNotice((e as Error).message);}
   }
   async function downloadPacket(){try{await downloadOutcomePdf(packetDocument, 'bachelorette');}catch(e){setNotice((e as Error).message);}}

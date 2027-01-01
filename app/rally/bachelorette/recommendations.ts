@@ -18,7 +18,7 @@ export function destinationMatches(input: string): ResolvedPlace[] {
   const newCities=destinationPacks.filter(p=>!destinations.some(d=>d.name===p.city)).map(p=>({name:p.city,state:p.state,lat:p.latitude,lon:p.longitude,aliases:p.aliases}));
   return [...destinations,...extra,...newCities].flatMap((d,i) => {
     if (!d.aliases.some(alias => alias.startsWith(name)) || (region && !d.state.toLowerCase().startsWith(region) && !regions[d.state].toLowerCase().startsWith(region))) return [];
-    return [{ id: -1-i, name: d.name, region: regions[d.state], country: "United States", latitude: d.lat, longitude: d.lon, ...("tripCity" in d && d.tripCity ? {tripCity:d.tripCity} : {}), label: d.name + ", " + regions[d.state] + ", United States" }];
+    return [{ id: -1-i, name: d.name, region: regions[d.state], country: "United States", latitude: d.lat, longitude: d.lon, ...("tripCity" in d && typeof d.tripCity === "string" && d.tripCity ? {tripCity:d.tripCity} : {}), label: d.name + ", " + regions[d.state] + ", United States" }];
   });
 }
 
