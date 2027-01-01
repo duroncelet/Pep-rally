@@ -1,10 +1,11 @@
+import { destinationPacks, matchDestinationPack, packPicks } from "./destination-packs.ts";
 import { destinations } from "./destinations.ts";
 import { mapsSearchUrl, webSearchUrl, type ResolvedPlace } from "./planner.ts";
 
 export const presetVibes = ["Poolside & playful", "Foodie & fabulous", "Wellness & slow", "Big night out", "Crafty & cozy"] as const;
 export const customVibe = "Other";
 
-const regions: Record<string, string> = { CA: "California", TN: "Tennessee", LA: "Louisiana", TX: "Texas", IL: "Illinois", MN: "Minnesota", KY:"Kentucky" };
+const regions: Record<string, string> = { CA: "California", TN: "Tennessee", LA: "Louisiana", TX: "Texas", IL: "Illinois", MN: "Minnesota", KY:"Kentucky", AZ:"Arizona", SC:"South Carolina" };
 export function destinationMatches(input: string): ResolvedPlace[] {
   const [name, region] = input.toLowerCase().trim().split(",").map(part => part.trim());
   if (!name || name.length < 2) return [];
@@ -14,7 +15,8 @@ export function destinationMatches(input: string): ResolvedPlace[] {
     {name:"Austin-Bergstrom International Airport (AUS)",state:"TX",lat:30.19453,lon:-97.66988,aliases:["aus","austin","austin airport","austin bergstrom","austin-bergstrom"],tripCity:"Austin, Texas, United States"},
     {name:"Louisville",state:"KY",lat:38.2527,lon:-85.7585,aliases:["louisville"]},
   ];
-  return [...destinations,...extra].flatMap((d,i) => {
+  const newCities=destinationPacks.filter(p=>!destinations.some(d=>d.name===p.city)).map(p=>({name:p.city,state:p.state,lat:p.latitude,lon:p.longitude,aliases:p.aliases}));
+  return [...destinations,...extra,...newCities].flatMap((d,i) => {
     if (!d.aliases.some(alias => alias.startsWith(name)) || (region && !d.state.toLowerCase().startsWith(region) && !regions[d.state].toLowerCase().startsWith(region))) return [];
     return [{ id: -1-i, name: d.name, region: regions[d.state], country: "United States", latitude: d.lat, longitude: d.lon, ...("tripCity" in d && d.tripCity ? {tripCity:d.tripCity} : {}), label: d.name + ", " + regions[d.state] + ", United States" }];
   });
@@ -73,6 +75,9 @@ export function shortlistIdeas(city: string, vibe: string, notes: string, count:
   const where = city.trim();
   const [name, region, country] = where.toLowerCase().split(",").map(v=>v.trim());
   const candidate = Object.hasOwn(curated,name) ? curated[name] : null;
+  const pack=matchDestinationPack(where);
+  const packOptions=pack?packPicks(pack,start,end,notes,vibe):null;
+  const packPick=(p:NonNullable<typeof pack>["stay"]):Pick=>({title:p.title,url:p.url,note:p.explanation,named:true,...(p.kind==="stay"?{stayKind:"Hotel" as const}:{})});
   const local = candidate && (!region || candidate.region.test(region)) && (!country || country === "united states") ? candidate : null;
   const activity = preferenceActivity(vibe, notes);
   const search = (title: string, query: string, note: string):Pick=>({title,url:mapsSearchUrl(query+" in "+where),note});
@@ -96,19 +101,20 @@ export function shortlistIdeas(city: string, vibe: string, notes: string, count:
   if(start) dinnerSearch.searchParams.set("dateTime",start+"T19:00");
   return [
     { heading:"Where to stay", kind:"stay" as const, items:[
-      ...(local ? [local.stay] : []), ...(louisville ? [{title:"21c Museum Hotel Louisville",url:"https://21cmuseumhotels.com/louisville/",note:"Downtown museum hotel; compare all-in price and Derby Week minimums.",named:true,stayKind:"Hotel" as const}] : []), search(count > 8 ? "Hotels with group room blocks" : "Hotels close to your plans",count > 8 ? "hotels group room blocks":"hotels","Compare room setup, travel time and the full price."),
+      ...(pack ? [packPick(pack.stay)] : []), ...(local ? [local.stay] : []), ...(louisville ? [{title:"21c Museum Hotel Louisville",url:"https://21cmuseumhotels.com/louisville/",note:"Downtown museum hotel; compare all-in price and Derby Week minimums.",named:true,stayKind:"Hotel" as const}] : []), search(count > 8 ? "Hotels with group room blocks" : "Hotels close to your plans",count > 8 ? "hotels group room blocks":"hotels","Compare room setup, travel time and the full price."),
       {title:"Search group stays on Airbnb",url:airbnb.href,note:"Review the search dates and guest count, total fees and house rules on Airbnb."},
       {title:"Compare hotels on Expedia",url:hotels.href,note:"Check the provider’s availability, room count and total for your dates."},
       {title:"Search group stays on Vrbo",url:webSearchUrl("Vrbo vacation rentals "+where),note:"Compare all-in totals and cancellation terms on the listing."}
     ] as Pick[] },
     { heading:"Where to eat", kind:"food" as const, items:[
       search(vegan ? "Plant-based group dinner" : classy || moody ? "Intimate dinner for the group" : "Group-friendly dinner",vegan ? "vegan vegetarian group dinner restaurants":moody ? "candlelit intimate dinner restaurants" : classy ? "upscale intimate group dinner restaurants" : "group-friendly dinner restaurants","Ask about seating, deposits and dietary needs."),
-      ...(!vegan && local ? [local.food] : []),
+      ...(packOptions ? [packPick(packOptions.dinner)] : []), ...(!vegan && local ? [local.food] : []),
       ...(!vegan && palmSprings ? [{title:"Bar Cecil",url:"https://barcecil.com/",note:"Bistro and cocktails; check reservations and group size.",named:true}] : []),
       {title:"Look for a table on OpenTable",url:dinnerSearch.href,note:"Confirm the number of guests, date and time on OpenTable."},
       search("Brunch near your stay","brunch group reservations","Try a reservation or an easy walk-in backup.")
     ] as Pick[] },
     ...(!quietNight ? [{ heading:"Where to go out", kind:"nightlife" as const, items:[
+      ...(packOptions ? packOptions.activities.filter(p=>p.kind==="nightlife").map(packPick) : []),
       ...(louisville ? [{title:"SEVEN Cocktails + Bourbon",url:"https://sevenlouisville.com/",note:"Steps from Mayan Café; serves nonalcoholic cocktails too.",named:true}] : []),
       ...(palmSprings ? [{title:"Bootlegger Tiki",url:"https://www.bootleggertiki.com/",note:"Small cocktail bar; verify seating for your group.",named:true}] : []),
       search(moody ? "Low-lit cocktail lounges" : "Cocktail bars for groups",moody ? "candlelit cocktail lounge speakeasy" : "cocktail bars group seating","Confirm reservations, age rules and any minimum."),
@@ -118,7 +124,7 @@ export function shortlistIdeas(city: string, vibe: string, notes: string, count:
       search(activity.title,activity.q,"Check dates, capacity and refund terms before paying."),
       ...preferenceActivities(vibe,notes).filter(item=>item.title!==activity.title).slice(0,4).map(item=>search(item.title,item.q,item.title.includes("adult")?"Only if all attendees consent and meet age rules; verify venue terms and group seating.":"Compare actual operators, availability and total group cost.")),
       {title:"Hire a private chef, game host or magician",url:webSearchUrl("private party chef game host magician in "+where),note:"Optional at-home alternative. Ask for a group quote, venue rules and cancellation policy."},
-      ...(local ? [local.activity] : []),
+      ...(packOptions ? packOptions.activities.filter(p=>p.kind==="activity").map(packPick) : []), ...(local ? [local.activity] : []),
       ...(louisville && !quietNight ? [
         {title:"Old Forester distillery tour",url:"https://www.oldforester.com/book-a-tour/",note:"One distillery on Whiskey Row. Book tour spots together; check age and cancellation rules.",named:true},
         {title:"Private Bourbon Trail day with Mint Julep",url:"https://mintjuleptours.com/louisville/custom-tours",note:"A longer option with a driver. Ask for a quote for the whole group before choosing.",named:true}

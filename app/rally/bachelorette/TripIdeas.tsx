@@ -42,6 +42,6 @@ export default function TripIdeas({ city, vibe, notes, count, start, end, lodgin
       <h3>{group.heading}</h3>
       <ul>{group.items.map(item=><li key={item.url}><div><a href={item.url} target="_blank" rel="noreferrer">{item.title} ↗</a><p><small>{item.named ? "Venue website" : "Provider search"} · {item.note}</small></p></div>{(group.kind !== "stay" || item.stayKind) && <button type="button" aria-label={`Save ${item.title}`} disabled={isSaved(group.kind,item.url)} onClick={()=>saveIdea(group.kind,item.title,item.url)}>{isSaved(group.kind,item.url) ? "Saved" : "Save idea"}</button>}{group.kind!=="stay" && <button type="button" disabled={isInItinerary(item.url)} onClick={()=>onAddToItinerary(item.title,item.url,item.note)}>{isInItinerary(item.url)?"In your itinerary":"Add to itinerary"}</button>}{savedIdea===item.url && <small role="status">Added to your shortlist.</small>}</li>)}</ul>
     </article>)}</div>
-    <MapPlaces key={city} place={place} capitalCity={city.split(",")[0]}/></details>
+    <MapPlaces key={city} place={place} capitalCity={city.split(",")[0]} onSave={saveIdea} isSaved={isSaved} onAddToItinerary={onAddToItinerary} isInItinerary={isInItinerary}/></details>
   </section>;
 }

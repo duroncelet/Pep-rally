@@ -12,9 +12,9 @@ import { pathToFileURL } from 'node:url';
 const dir=mkdtempSync(join(tmpdir(),'pep-session-test-'));
 let api;
 try {
- for(const [name,path] of [['destinations','../app/rally/bachelorette/destinations.ts'],['planner','../app/rally/bachelorette/planner.ts'],['recommendations','../app/rally/bachelorette/recommendations.ts'],['austin-weekend','../app/rally/bachelorette/austin-weekend.ts'],['budget','../app/rally/bachelorette/budget.ts'],['trip-events','../app/rally/bachelorette/trip-events.ts'],['featured-weekend','../app/rally/bachelorette/featured-weekend.ts'],['initial-plan','../app/rally/bachelorette/initial-plan.ts'],['rally-runtime','../app/agentic/rally-runtime.ts'],['session','../app/agentic/session.ts']]) {
+ for(const [name,path] of [['destinations','../app/rally/bachelorette/destinations.ts'],['planner','../app/rally/bachelorette/planner.ts'],['destination-packs','../app/rally/bachelorette/destination-packs.ts'],['recommendations','../app/rally/bachelorette/recommendations.ts'],['austin-weekend','../app/rally/bachelorette/austin-weekend.ts'],['budget','../app/rally/bachelorette/budget.ts'],['trip-events','../app/rally/bachelorette/trip-events.ts'],['featured-weekend','../app/rally/bachelorette/featured-weekend.ts'],['initial-plan','../app/rally/bachelorette/initial-plan.ts'],['rally-runtime','../app/agentic/rally-runtime.ts'],['session','../app/agentic/session.ts']]) {
   const originalSource=readFileSync(new URL(path,import.meta.url),'utf8').replaceAll('"../rally/bachelorette/destinations"','"./destinations.mjs"').replaceAll("'../rally/bachelorette/destinations'","'./destinations.mjs'").replaceAll("'./rally-runtime'","'./rally-runtime.mjs'").replaceAll('"./destinations.ts"','"./destinations.mjs"').replaceAll('"./planner.ts"','"./planner.mjs"').replaceAll('"../rally/bachelorette/recommendations"','"./recommendations.mjs"').replaceAll("'../rally/bachelorette/recommendations'","'./recommendations.mjs'");
-  const source=originalSource.replace(/(["'])(?:\.\/|\.\.\/rally\/bachelorette\/)(austin-weekend|budget|trip-events|featured-weekend|initial-plan|recommendations|destinations)\.ts\1/g,(_,q,name)=>q+"./"+name+".mjs"+q);
+  const source=originalSource.replace(/(["'])(?:\.\/|\.\.\/rally\/bachelorette\/)(austin-weekend|budget|trip-events|featured-weekend|initial-plan|recommendations|destinations|destination-packs)\.ts\1/g,(_,q,name)=>q+"./"+name+".mjs"+q);
   writeFileSync(join(dir,name+'.mjs'),(await transformWithEsbuild(source,name+'.ts',{loader:'ts'})).code);
  }
  api=await import(pathToFileURL(join(dir,'session.mjs')).href);
@@ -48,7 +48,7 @@ test('a free-text preference changes the actual weekend draft and is preserved',
  const {answers: saved,artifact}=api.createDraft(custom);
  assert.equal(saved.vibeDetails, custom.vibeDetails);
  assert.match(artifact.days[1].items[1].title,/creative workshop/i);
- assert.match(artifact.days[1].items[2].title,/plant-based/i);
+ assert.match(artifact.days[1].items[2].title,/Chicago Diner/i);
  assert.doesNotMatch(artifact.title,/Other/);
  assert.throws(()=>api.createDraft({...custom,vibeDetails:'  '}),/Describe/);
  assert.throws(()=>api.createDraft({...custom,vibeDetails:'a'.repeat(201)}),/200/);
