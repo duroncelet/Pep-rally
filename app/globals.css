@@ -4383,3 +4383,7 @@ footer > span {
 .consumer-home .home-outcome-examples small { font-size:10px; font-weight:700; }
 .consumer-home .home-outcome-examples span { font-size:13px; line-height:1.35; }
 @media(max-width:650px){ .consumer-home .home-outcome-examples > a:nth-child(2){margin-top:16px;} .consumer-home .home-outcome-examples > a > div{padding:10px;} }
+
+/* Account navigation is visibly a link-style button without changing the nav layout. */
+.account-sign-out { background: transparent; border: 0; cursor: pointer; font: inherit; color: inherit; padding: 0; }
+.account-sign-out:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

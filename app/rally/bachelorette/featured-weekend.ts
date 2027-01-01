@@ -1,3 +1,4 @@
+import { matchDestinationPack,packPicks } from "./destination-packs.ts";
 import { austinWeekend } from "./austin-weekend.ts";
 import { tripEventNotices } from "./trip-events.ts";
 import { shortlistIdeas } from "./recommendations.ts";
@@ -13,6 +14,21 @@ function localCity(city:string, name:string, region:string, fullRegion:string) {
 export function featuredWeekend(city:string,start:string,end:string,count:number,notes:string,vibe:string,nightly:number):Brief|null {
   const austin=austinWeekend(city,start,end,count,notes,vibe,nightly);
   if(austin) return austin;
+  const pack=matchDestinationPack(city);
+  if(pack) {
+    const group=Number.isFinite(count)?Math.max(1,Math.min(100,Math.floor(count))):1;
+    const rental=new URL("https://www.airbnb.com/s/"+encodeURIComponent(pack.neighborhood.replace(/\s+/g,"-"))+"--"+encodeURIComponent(pack.state)+"/homes");
+    rental.searchParams.set("query",pack.neighborhood+", "+pack.region);
+    rental.searchParams.set("adults",String(group));
+    if(/^\d{4}-\d{2}-\d{2}$/.test(start)&&/^\d{4}-\d{2}-\d{2}$/.test(end)&&end>start){rental.searchParams.set("checkin",start);rental.searchParams.set("checkout",end);}
+    const budget=nightly>0&&Number.isFinite(nightly)?"Your target: $"+Math.round(nightly).toLocaleString("en-US")+" per night for the group. ":"";
+    const event=tripEventNotices(city,start,end)[0];
+    const target=budget+(event?"Check lodging before committing: "+event.title.replace("Your trip overlaps ","")+". ":"Compare all-in room or rental totals. ")+"Prices and availability aren’t verified.";
+    const {dinner,activities}=packPicks(pack,start,end,notes,vibe);
+    const stay:Pick=group<=8?pack.stay:{phase:"Home base",title:"Whole-group rental near "+pack.neighborhood,explanation:"Compare real beds, permitted occupancy, house rules, travel time and the full total.",action:"Search rentals for your dates",url:rental.href,kind:"stay"};
+    return {target,picks:[stay,dinner,...activities],alternatives:[{label:"Compare group rentals on Airbnb",url:rental.href},{label:"Explore local ideas from the destination guide",url:pack.guide}]};
+  }
+
   const palm=localCity(city,"palm springs","ca","california");
   const louisville=localCity(city,"louisville","ky","kentucky");
   // Reuse the vetted, named venue catalog rather than inventing places or rates.

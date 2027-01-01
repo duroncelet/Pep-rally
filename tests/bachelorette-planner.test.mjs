@@ -73,8 +73,8 @@ test('geo route and suggestions wiring exist in the workspace', async () => {
     readFile(new URL('../app/rally/bachelorette/Suggestions.tsx', import.meta.url), 'utf8'),
     readFile(new URL('../app/api/party-events/route.ts', import.meta.url), 'utf8'),
   ]);
-  assert.match(geo, /geocoding-api\.open-meteo\.com/);
-  assert.match(geo, /count=8/);
+  assert.match(geo, /searchGeoCatalog\(query,8\)/);
+  assert.doesNotMatch(geo, /geocoding-api\.open-meteo\.com/);
   assert.match(page, /GeoInput/);
   assert.match(page, /<Suggestions/);
   assert.match(page, /version: 7/);
@@ -86,24 +86,12 @@ test('geo route and suggestions wiring exist in the workspace', async () => {
   assert.match(events, /sports/);
 });
 
-test('geo lookup labels same-name places distinctly (Austin, TX vs Austin, MN)', async () => {
-  const original = globalThis.fetch;
-  try {
-    globalThis.fetch = async () => Response.json({ results: [
-      { id: 1, name: 'Austin', admin1: 'Texas', country: 'United States', latitude: 30.27, longitude: -97.74 },
-      { id: 2, name: 'Austin', admin1: 'Minnesota', country: 'United States', latitude: 43.67, longitude: -92.97 },
-      { id: 3, name: 'Austin', country: 'United States', latitude: 40.0, longitude: -90.0 },
-    ] });
-    const response = await geoLookup(new Request('https://example.com/api/party-geo?q=Austin'));
-    assert.equal(response.status, 200);
-    const { places } = await response.json();
-    assert.deepEqual(places.map((p) => p.label), [
-      'Austin, Texas, United States',
-      'Austin, Minnesota, United States',
-      'Austin, United States',
-    ]);
-    assert.equal(new Set(places.map((p) => p.label)).size, 3);
-  } finally {
-    globalThis.fetch = original;
-  }
+test('geo lookup labels same-name places distinctly (Austin, TX vs Austin, MN) without an external API', async () => {
+  const response=await geoLookup(new Request('https://example.com/api/party-geo?q=Austin'));
+  assert.equal(response.status,200);
+  const {places,source}=await response.json();
+  assert.equal(source,"GeoNames and OurAirports");
+  assert.ok(places.some(p=>p.label==='Austin, Texas, United States'));
+  assert.ok(places.some(p=>p.label==='Austin, Minnesota, United States'));
+  assert.equal(new Set(places.map(p=>p.label)).size,places.length);
 });

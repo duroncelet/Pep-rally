@@ -6,6 +6,7 @@ import { originals } from "./originals";
 import { matchesRally } from "./market-search";
 import { formatPrice } from "./format-price";
 import WaitlistForm from "./WaitlistForm";
+import { AccountAction } from "./AccountNavigation";
 
 type Review = { id: string; reviewerName: string; rating: number; body: string };
 type Stat = { runs: number; reviewCount: number; averageRating: number | null; reviews: Review[] };
@@ -27,7 +28,7 @@ export default function Home() {
   }, []);
 
   return <main className="consumer-home">
-    <nav className="store-nav"><a href="#top" className="brand"><span className="brand-mark">P</span>Pep Rally</a><div className="nav-links"><a href="#marketplace">Shop Rallies</a><a href="#free">Try free</a><a href="#creators">Sell your Rally</a><a href="#faq">FAQ</a></div><div className="store-nav-actions"><a className="nav-signup" href="/sign-up">Sign up</a><a className="nav-button center-link" href="/library">My Rallies</a></div></nav>
+    <nav className="store-nav"><a href="#top" className="brand"><span className="brand-mark">P</span>Pep Rally</a><div className="nav-links"><a href="#marketplace">Shop Rallies</a><a href="#free">Try free</a><a href="#creators">Sell your Rally</a><a href="#faq">FAQ</a></div><div className="store-nav-actions"><AccountAction showSignup/><a className="nav-button center-link" href="/library">My Rallies</a></div></nav>
 
     <section className="shop-hero" id="top"><div className="shop-hero-copy"><span className="eyebrow">THE MARKETPLACE FOR EVERYDAY MINI-APPS</span><h1>Small apps.<br/><em>Real outcomes.</em></h1><p>One small job at a time. Turn your real-life details into something useful: a weekend itinerary, a planting plan, a pricing calculation, or a decision. Make it your own, then download or share the result.</p><div><a className="primary" href="#marketplace">Shop Rallies</a><a className="secondary" href="#creators">Sell your Rally →</a></div></div><div className="shop-hero-images home-outcome-examples" aria-label="Two free examples of small outcomes"><a href="/bachelorette"><img src="/rallies/bachelorette-pool.jpg" alt="Friends enjoying a sunny weekend together"/><div><small>PLAN A WEEKEND · FREE</small><b>A bachelorette itinerary</b><span>Get the group on one page →</span></div></a><a href="/rally/garden"><img src="/rallies/lush-garden.jpg" alt="A lush planted garden"/><div><small>GROW SOMETHING · FREE</small><b>A garden plan</b><span>Know what to plant and when →</span></div></a></div></section>
 

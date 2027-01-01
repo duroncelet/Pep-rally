@@ -28,7 +28,8 @@ test("ships a clear build-and-marketplace homepage", async () => {
   assert.match(page, /EXPLORE THE MARKETPLACE/);
   assert.match(page, /Small apps\.<br\/><em>Real outcomes/);
   assert.match(page, /Do you have something you want to sell/);
-  assert.match(page, /href="\/sign-up">Sign up/);
+  assert.match(page, /<AccountAction showSignup\/>/);
+  assert.match(await readFile(new URL("../app/AccountNavigation.tsx",import.meta.url),"utf8"), /href="\/sign-up">Sign up/);
   assert.match(page, /href="#creators">Sell your Rally/);
   assert.match(page, /href="#marketplace">Shop Rallies/);
   assert.match(page, /className="secondary" href="#creators">Sell your Rally/);

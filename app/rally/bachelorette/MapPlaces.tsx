@@ -1,20 +1,24 @@
 "use client";
 import { useEffect,useRef,useState } from "react";
 import type { ResolvedPlace } from "./planner";
-import { osmAttributionUrl, type MappedPlace, type PlaceKind } from "./place-discovery";
+import { osmAttributionUrl, osmProviderPolicy, type MappedPlace, type PlaceKind } from "./place-discovery";
 
 const labels: Array<[PlaceKind,string]>=[["stay","Stays"],["food","Restaurants"],["nightlife","Bars"],["activity","Things to do"]];
 
-export default function MapPlaces({place,capitalCity}:{place:ResolvedPlace|null;capitalCity:string}) {
+export default function MapPlaces({place,capitalCity,onSave,isSaved,onAddToItinerary,isInItinerary}:{place:ResolvedPlace|null;capitalCity:string;onSave:(kind:PlaceKind,title:string,url:string)=>void;isSaved:(kind:PlaceKind,url:string)=>boolean;onAddToItinerary:(title:string,url:string,note:string)=>void;isInItinerary:(url:string)=>boolean}) {
   const [kind,setKind]=useState<PlaceKind>("stay");
   const [busy,setBusy]=useState(false);
   const [items,setItems]=useState<MappedPlace[]|null>(null);
   const [error,setError]=useState("");
   const controller=useRef<AbortController|null>(null);
   useEffect(()=>()=>controller.current?.abort(),[]);
-  // Display the demo only on the private test host. Public build uses the fallback links.
+  // The runtime feature flag is fail-closed. Checking it never calls the map provider.
   const [enabled,setEnabled]=useState(false);
-  useEffect(()=>setEnabled(location.hostname==="pep-rally-staging.pep-rally-kelly.workers.dev"),[]);
+  useEffect(()=>{
+    const ctl=new AbortController();
+    fetch("/api/party-places",{signal:ctl.signal}).then(r=>r.ok?r.json():null).then(data=>{if(!ctl.signal.aborted)setEnabled(data?.enabled===true)}).catch(()=>{});
+    return()=>ctl.abort();
+  },[]);
   if(!enabled)return null;
   async function find() {
     if(!place||busy)return;
@@ -28,9 +32,9 @@ export default function MapPlaces({place,capitalCity}:{place:ResolvedPlace|null;
     finally{if(!ctl.signal.aborted)setBusy(false);}
   }
   return <article className="trip-card" aria-label="Local place lookup"><h3>More near {capitalCity}</h3>
-    <p>Find named places from the map. These are not live reservations, rates, or availability.</p>
+    <p>Find named places on the map. These are not ratings, recommendations from locals, live reservations or rates. The lookup sends only a rounded destination point and a category, never trip details, names or contacts. <a href={osmProviderPolicy} target="_blank" rel="noreferrer">Map provider privacy policy ↗</a></p>
     {!place ? <p>Choose a city match under Trip details to search near it.</p> : <div className="rally-actions"><label>Find nearby<select value={kind} disabled={busy} onChange={e=>{setKind(e.target.value as PlaceKind);setItems(null);setError("");}}>{labels.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><button className="primary" disabled={busy} onClick={find}>{busy?"Looking up places…":"Find on the map"}</button></div>}
     <p role="status">{error||(!busy&&items&&!items.length?"No named places came back for this map area. Try a booking link above.":"")}</p>
-    {!!items?.length&&<><ul>{items.map(x=><li key={x.url}><b>{x.title}</b> · {x.kind}, about {x.distanceMiles} mi from the map center · <a href={x.mapSearch} target="_blank" rel="noreferrer">Look it up ↗</a> · <a href={x.url} target="_blank" rel="noreferrer">Map source ↗</a></li>)}</ul><p><a href={osmAttributionUrl} target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p></>}
+    {!!items?.length&&<><ul>{items.map(x=><li key={x.url}><b>{x.title}</b> · {x.kind}, about {x.distanceMiles} mi from the map center · <a href={x.mapSearch} target="_blank" rel="noreferrer">Look it up ↗</a> · <a href={x.url} target="_blank" rel="noreferrer">Map source ↗</a><div className="rally-actions"><button type="button" aria-label={`Save ${x.title}`} disabled={isSaved(kind,x.url)} onClick={()=>onSave(kind,x.title,x.url)}>{isSaved(kind,x.url)?"Saved":"Save idea"}</button>{kind!=="stay"&&<button type="button" disabled={isInItinerary(x.url)} onClick={()=>onAddToItinerary(x.title,x.url,"Map-sourced idea: © OpenStreetMap contributors (https://www.openstreetmap.org/copyright). Confirm the venue’s own website, hours, group capacity, current price and availability before booking.")}>{isInItinerary(x.url)?"In your itinerary":"Add to itinerary"}</button>}</div></li>)}</ul><p><a href={osmAttributionUrl} target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p></>}
   </article>;
 }

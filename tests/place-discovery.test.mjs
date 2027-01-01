@@ -31,3 +31,15 @@ test("the shared map spending guard stops at the preview daily quota",()=>{
  assert.ok(add.get("2027-04-30",discoveryLimit));
  db.close();
 });
+
+test("map beta stays off unless explicitly enabled for the exact intended HTTPS host",async()=>{
+ const {mapDiscoveryEnabled,discoveryMinuteLimit}=await import("../app/rally/bachelorette/place-discovery.ts");
+ assert.equal(mapDiscoveryEnabled(new URL("https://peprally.fun/"),"off"),false);
+ assert.equal(mapDiscoveryEnabled(new URL("https://peprally.fun/"),"preview"),false);
+ assert.equal(mapDiscoveryEnabled(new URL("https://peprally.fun/"),"beta"),true);
+ assert.equal(mapDiscoveryEnabled(new URL("https://pep-rally-staging.pep-rally-kelly.workers.dev/"),"preview"),true);
+ assert.equal(mapDiscoveryEnabled(new URL("https://pep-rally-staging.pep-rally-kelly.workers.dev/"),"beta"),false);
+ assert.equal(mapDiscoveryEnabled(new URL("https://peprally.fun.evil.example/"),"beta"),false);
+ assert.equal(mapDiscoveryEnabled(new URL("http://peprally.fun/"),"beta"),false);
+ assert.equal(discoveryMinuteLimit,2);
+});
