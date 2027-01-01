@@ -8,7 +8,13 @@ test("offline catalog covers cities and scheduled airports worldwide",()=>{
  assert.ok(searchGeoCatalog("Austin, TX").some(p=>p.label==="Austin, Texas, United States"));
  assert.ok(searchGeoCatalog("Charleston, WV").some(p=>p.label==="Charleston, West Virginia, United States"));
  assert.ok(searchGeoCatalog("Paris, France").some(p=>p.country==="France"));
- assert.ok(searchGeoCatalog("AUS").some(p=>p.name.includes("(AUS)")&&p.tripCity==="Austin, Texas, United States"));
+ const aus=searchGeoCatalog("AUS").find(p=>p.name.includes("(AUS)"));
+ assert.ok(aus&&aus.tripCity==="Austin, Texas, United States");
+ const center=searchGeoCatalog("Austin, TX").find(p=>p.label==="Austin, Texas, United States");
+ assert.ok(Math.abs(aus.latitude-center.latitude)<.001);
+ const msy=searchGeoCatalog("MSY").find(p=>p.name.includes("(MSY)"));
+ assert.ok(msy?.tripCity==="New Orleans, Louisiana, United States");
+ assert.ok(Math.abs(msy.longitude+90.07)<.05);
  assert.ok(searchGeoCatalog("LHR").some(p=>p.name.includes("(LHR)")&&p.country==="United Kingdom"));
  assert.ok(searchGeoCatalog("São Paulo").some(p=>p.country==="Brazil"));
  assert.ok(searchGeoCatalog("Sydney, Australia").every(p=>p.country==="Australia"));

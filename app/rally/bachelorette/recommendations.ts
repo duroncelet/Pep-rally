@@ -5,14 +5,14 @@ import { mapsSearchUrl, webSearchUrl, type ResolvedPlace } from "./planner.ts";
 export const presetVibes = ["Poolside & playful", "Foodie & fabulous", "Wellness & slow", "Big night out", "Crafty & cozy"] as const;
 export const customVibe = "Other";
 
-const regions: Record<string, string> = { CA: "California", TN: "Tennessee", LA: "Louisiana", TX: "Texas", IL: "Illinois", MN: "Minnesota", KY:"Kentucky", AZ:"Arizona", SC:"South Carolina" };
+const regions: Record<string, string> = { CA: "California", TN: "Tennessee", LA: "Louisiana", TX: "Texas", IL: "Illinois", MN: "Minnesota", KY:"Kentucky", AZ:"Arizona", SC:"South Carolina", GA:"Georgia", FL:"Florida", NV:"Nevada" };
 export function destinationMatches(input: string): ResolvedPlace[] {
   const [name, region] = input.toLowerCase().trim().split(",").map(part => part.trim());
   if (!name || name.length < 2) return [];
   const extra: Array<{name:string;state:string;lat:number;lon:number;aliases:string[];tripCity?:string}> = [
     {name:"Los Angeles",state:"CA",lat:34.05,lon:-118.24,aliases:["los angeles"]},
     {name:"Austin",state:"MN",lat:43.66663,lon:-92.97464,aliases:["austin"]},
-    {name:"Austin-Bergstrom International Airport (AUS)",state:"TX",lat:30.19453,lon:-97.66988,aliases:["aus","austin","austin airport","austin bergstrom","austin-bergstrom"],tripCity:"Austin, Texas, United States"},
+    {name:"Austin-Bergstrom International Airport (AUS)",state:"TX",lat:30.2672,lon:-97.7431,aliases:["aus","austin","austin airport","austin bergstrom","austin-bergstrom"],tripCity:"Austin, Texas, United States"},
     {name:"Louisville",state:"KY",lat:38.2527,lon:-85.7585,aliases:["louisville"]},
   ];
   const newCities=destinationPacks.filter(p=>!destinations.some(d=>d.name===p.city)).map(p=>({name:p.city,state:p.state,lat:p.latitude,lon:p.longitude,aliases:p.aliases}));

@@ -5,7 +5,7 @@ import {featuredWeekend} from "../app/rally/bachelorette/featured-weekend.ts";
 import {destinationMatches,shortlistIdeas} from "../app/rally/bachelorette/recommendations.ts";
 import {tripEventNotices} from "../app/rally/bachelorette/trip-events.ts";
 
-test("four additional destinations produce real named venue ideas and prefilled rental alternatives",()=>{
+test("eight additional destinations produce real named venue ideas and prefilled rental alternatives",()=>{
  for(const pack of destinationPacks){
    const label=pack.city+", "+pack.region+", United States";
    const suggestion=destinationMatches(pack.city.slice(0,4)).find(p=>p.label===label);
@@ -49,4 +49,8 @@ test("2027 event warnings are date-specific and never reused in other years or s
  assert.equal(tripEventNotices("New Orleans, Louisiana","2028-04-08","2028-04-10").length,0);
  assert.equal(tripEventNotices("New Orleans, France","2027-04-08","2027-04-10").length,0);
  assert.match(tripEventNotices("Scottsdale, Arizona","2027-02-08","2027-02-11")[0].title,/WM Phoenix Open/);
+ assert.match(tripEventNotices("Las Vegas, NV","2027-01-06","2027-01-09")[0].title,/CES/);
+ assert.match(tripEventNotices("Savannah, Georgia","2027-03-17","2027-03-19")[0].title,/St. Patrick/);
+ assert.match(tripEventNotices("San Diego, CA","2027-07-21","2027-07-24")[0].title,/Comic-Con/);
+ assert.match(tripEventNotices("Miami Beach, FL","2027-12-03","2027-12-05")[0].title,/Art Basel/);
 });
