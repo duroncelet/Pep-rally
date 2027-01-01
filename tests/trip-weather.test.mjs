@@ -31,3 +31,15 @@ test("a picked city uses its coordinates, not a second ambiguous geocode",async(
     assert.equal((await GET(new Request("https://peprally.fun/api/party-weather?city=Anywhere&lat=Infinity&lon=9"))).status,400);
   }finally{globalThis.fetch=original;}
 });
+
+test("a new U.S. city with selected coordinates uses nearby official station normals without a paid API",()=>{
+ const city="Sacramento, California, United States";
+ const place={label:city,name:"Sacramento",country:"United States",latitude:38.58,longitude:-121.49};
+ const [normal]=tripNormals(city,"2027-07-16","2027-07-18",place);
+ assert.equal(normal.month,"July");assert.ok(normal.high>=90&&normal.high<=96);assert.ok(normal.low>=55&&normal.low<=65);
+ assert.match(normal.station,/SACRAMENTO/);assert.match(normal.source,/stations=USW/);
+ assert.ok(normal.miles<=10);
+ assert.equal(tripNormals("Sacramento, California","2027-07-16","2027-07-18",place).length,0);
+ assert.equal(tripNormals(city,"2027-02-31","2027-03-01",place).length,0);
+ assert.equal(tripNormals("Paris, France","2027-07-16","2027-07-18",{...place,label:"Paris, France",country:"France"}).length,0);
+});

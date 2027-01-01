@@ -26,7 +26,7 @@ export default function TripWeather({city,start,end,place}:{city:string;start:st
   if(!city.trim()||!start||!end||end<today)return null;
   const current=near&&result?.key===key ? result:null;
   const periods=forecastForTrip(current?.periods||[],start,end,today);
-  const normals=tripNormals(city,start,end);
+  const normals=tripNormals(city,start,end,place);
   const last=periods.at(-1)?.date;
   return <section className="rally-content" aria-label="Trip weather"><article className="trip-card">
     <small>{periods.length ? "NATIONAL WEATHER SERVICE FORECAST" : "WEATHER PLANNING"}</small>
@@ -36,7 +36,7 @@ export default function TripWeather({city,start,end,place}:{city:string;start:st
       <div className="forecast-grid">{periods.map((p,i)=><article key={p.date+p.name+i}><b>{p.name} · {p.date}</b><strong>{p.temperature}°{p.unit}</strong><p>{p.forecast}</p><small>{p.rain!==null ? `Rain chance ${p.rain}%` : ""}</small></article>)}</div>
     </> : <>
       {near&&!current ? <p role="status">Checking for a forecast for your dates…</p> : near ? <p>{current?.error ? "The forecast isn’t available right now." : "A forecast for these dates isn’t available yet."}</p> : <p>Too early for a day-by-day forecast. Reopen your plan during the week before departure.</p>}
-      {normals.length ? <><p><b>Historical averages, not a forecast.</b> NOAA normals, 1991–2020.</p>{normals.map(n=><div key={n.month}><p><b>{n.month}: {n.high}°F typical high · {n.low}°F typical low.</b></p><p>{n.tip}</p></div>)}<a href={normals[0].source} target="_blank" rel="noreferrer">See source data ↗</a></> : <p>No verified seasonal averages are shown for this city. Leave room for layers and a backup until the forecast is available.</p>}
+      {normals.length ? <><p><b>Historical averages, not a forecast.</b> NOAA normals, 1991–2020.</p>{normals.map(n=><div key={n.month}><p><b>{n.month}: {n.high}°F typical high · {n.low}°F typical low.</b></p><p>{n.tip}</p>{n.station&&<small>Nearest available station: {n.station} (about {n.miles} mi away). Local conditions and elevations vary.</small>}</div>)}<a href={normals[0].source} target="_blank" rel="noreferrer">See source data ↗</a></> : <p>No verified seasonal averages are shown for this city. Leave room for layers and a backup until the forecast is available.</p>}
     </>}
   </article></section>;
 }

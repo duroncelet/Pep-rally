@@ -32,9 +32,16 @@ const activityThemes = [
   { terms: /cozy|cosy|low.key/i, title: "Low-key café and neighborhood afternoon", q: "cozy cafes independent bookstores" },
   { terms: /museum|gallery|exhibit/i, title: "Museum or gallery visit", q: "art museum galleries" },
   { terms: /comedy|stand.up|improv/i, title: "Comedy show", q: "comedy club improv shows" },
+  { terms: /magic|magician|illusion/i, title: "Magic or comedy show", q: "magic theatre comedy show group tickets" },
+  { terms: /vintage|thrift|antique/i, title: "Vintage shops and antique browsing", q: "vintage clothing stores antique shops" },
+  { terms: /stripper|male revue|burlesque|adult entertainment/i, title: "Optional adult revue or entertainer", q: "licensed adult revue show group reservations" },
 ];
 function positiveNotes(notes: string) {
   return notes.replace(/\b(?:no|skip|avoid|without|not into)\s+[^,.!;]*(?=[,.!;]|$)/gi,"");
+}
+export function preferenceActivities(vibe:string,notes="") {
+  const matched=activityThemes.filter(x=>x.terms.test(positiveNotes(notes)));
+  return matched.length ? matched : activityThemes.filter(x=>x.terms.test(vibe));
 }
 export function preferenceActivity(vibe: string, notes = "") {
   const combined = positiveNotes(notes);
@@ -109,6 +116,8 @@ export function shortlistIdeas(city: string, vibe: string, notes: string, count:
     ] as Pick[] }] : []),
     { heading:"What to do", kind:"activity" as const, items:[
       search(activity.title,activity.q,"Check dates, capacity and refund terms before paying."),
+      ...preferenceActivities(vibe,notes).filter(item=>item.title!==activity.title).slice(0,4).map(item=>search(item.title,item.q,item.title.includes("adult")?"Only if all attendees consent and meet age rules; verify venue terms and group seating.":"Compare actual operators, availability and total group cost.")),
+      {title:"Hire a private chef, game host or magician",url:webSearchUrl("private party chef game host magician in "+where),note:"Optional at-home alternative. Ask for a group quote, venue rules and cancellation policy."},
       ...(local ? [local.activity] : []),
       ...(louisville && !quietNight ? [
         {title:"Old Forester distillery tour",url:"https://www.oldforester.com/book-a-tour/",note:"One distillery on Whiskey Row. Book tour spots together; check age and cancellation rules.",named:true},

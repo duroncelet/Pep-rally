@@ -32,5 +32,5 @@ export function reviseDraft(artifact: ItineraryArtifact, answers: Record<string,
 }
 export function artifactMarkdown(artifact: ItineraryArtifact) {
   const clean=(value:string)=>value.replace(/[\r\n]/g,' ').replace(/[<>]/g,'');
-  return `# ${clean(artifact.title)}\n\n${clean(artifact.summary)}\n\nTemplate-based planning suggestions, not confirmed prices or bookings.\n\n` + artifact.days.map(day=>`## ${clean(day.label)}\n\n`+day.items.map(item=>`- ${clean(item.time)} — ${clean(item.title)}: ${clean(item.note)}`).join('\n')).join('\n\n')+'\n\n## Before booking\n\n'+artifact.bookingList.map(item=>`- ${clean(item)}`).join('\n')+'\n';
+  return `# ${clean(artifact.title)}\n\n${clean(artifact.summary)}\n\nTemplate-based planning suggestions, not confirmed prices or bookings.\n\n` + artifact.days.map(day=>`## ${clean(day.label)}\n\n`+day.items.map(item=>`- ${clean(item.time)} — ${clean(item.title)}: ${clean(item.note)}${item.bookingUrl ? " · Check/book: " + clean(item.bookingUrl) : ""}`).join('\n')).join('\n\n')+'\n\n## Before booking\n\n'+artifact.bookingList.map(item=>`- ${clean(item)}`).join('\n')+'\n';
 }

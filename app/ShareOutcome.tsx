@@ -92,6 +92,7 @@ export default function ShareOutcome({ rallySlug, document, input, label, hint, 
       {isBachelorette ? <div className="share-outcome-fields">{shareFields}</div> : shareFields}
       <div className="rally-actions">
         {meta?.isPublic && <button onClick={copy}>Copy link</button>}
+        {isBachelorette && meta?.isPublic && origin && <a href={"https://wa.me/?text="+encodeURIComponent(meta.title+" · Here is our itinerary: "+origin+"/s/"+meta.slug)} target="_blank" rel="noreferrer">Share Trip HQ in WhatsApp ↗</a>}
         <button className="primary" onClick={share} disabled={busy}>{busy ? "Saving…" : meta?.isPublic ? "Update shared page" : "Create shareable link"}</button>
         {meta?.isPublic && <button onClick={() => setConfirmingRevoke(true)} disabled={busy}>Revoke link</button>}
       </div>
