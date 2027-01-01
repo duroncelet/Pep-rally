@@ -43,7 +43,7 @@ export function localizeItinerary(artifact:ItineraryArtifact,answers:Record<stri
     }
     const extras=featured.picks.filter(p=>(p.kind==="activity"||p.kind==="nightlife")&&p.url!==activity?.url);
     // A second named option is a genuine optional alternative, not a stacked schedule.
-    const evening=extras.find(p=>/magic|follies|show|second city|snug harbor/i.test(p.title));
+    const evening=extras.find(p=>/magic|follies|show|second city|snug harbor|ghosts & gravestones|penn & teller/i.test(p.title));
     if(evening) {
       const allowance=Math.round(main[1].estimatedCost*.5*100)/100;
       main[1].estimatedCost-=allowance;

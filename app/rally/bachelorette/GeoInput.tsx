@@ -13,7 +13,7 @@ export default function GeoInput({ value, place, onCity, onPlace, label = "Desti
   const [hidden,setHidden] = useState(false);
   const [active,setActive] = useState(-1);
   const query = value.trim();
-  const searching = query.length >= 2 && place?.label !== query;
+  const searching = query.length >= 2 && place?.label !== query && place?.tripCity !== query;
   const result = lookup?.query === query ? lookup : null;
   const localOptions=destinationMatches(query);
   const knownLabels=new Set(localOptions.map(o=>o.label.toLowerCase()));
@@ -36,7 +36,7 @@ export default function GeoInput({ value, place, onCity, onPlace, label = "Desti
   },[query,searching]);
 
   function pick(option: ResolvedPlace) {
-    onCity(option.label); onPlace(option); setHidden(true); setActive(-1);
+    onCity(option.tripCity || option.label); onPlace(option); setHidden(true); setActive(-1);
   }
 
   return <div className="geo-input">
@@ -53,7 +53,7 @@ export default function GeoInput({ value, place, onCity, onPlace, label = "Desti
         if(e.key==="Enter"&&open&&options[active]){e.preventDefault();pick(options[active]);}
       }} />
     {focused && searching && !result && <small role="status">Finding places…</small>}
-    {place && <small className="geo-resolved">{place.label}</small>}
+    {place && <small className="geo-resolved">{place.label}{place.tripCity ? " · planning around "+place.tripCity : ""}</small>}
     {(focused || place) && <small className="geo-source">Location data: <a href="https://www.geonames.org/export/" target="_blank" rel="noreferrer">GeoNames</a> · <a href="https://ourairports.com/data/" target="_blank" rel="noreferrer">OurAirports</a>. Smaller destinations can be entered manually.</small>}
     {focused && searching && result && !options.length && !hidden && <small>{result.unavailable ? "Lookup is unavailable. You can still use what you typed." : "No match. Try a nearby city, or use what you typed."}</small>}
     {open && <ul id={listId} aria-label="Matching destinations" className="geo-options" role="listbox">

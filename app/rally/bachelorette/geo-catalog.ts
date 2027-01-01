@@ -12,9 +12,14 @@ const primaryCities=new Map<string,City>();
 for(const {row,names} of cities) for(const name of names){const key=row[8]+":"+row[9]+":"+name;if(!primaryCities.has(key))primaryCities.set(key,row);}
 const airports=(catalog.airports as Airport[]).map(row=>({row,names:[normalize(row[1]),normalize(row[2]),normalize(row[3]),normalize(row[3]+" airport")]}));
 function airportCity(row:Airport) {
-  const c=primaryCities.get(row[8]+":"+row[9]+":"+normalize(row[3]));
-  if(c) return placeLabel({name:c[1],region:c[3],country:c[4]});
-  return placeLabel({name:row[3],region:row[4],country:row[5]});
+  const name=normalize(row[3]);
+  const exact=primaryCities.get(row[8]+":"+row[9]+":"+name);
+  // Admin codes differ by source internationally. Only use a city-center match
+  // when the city name/country and region agree, or there is a unique city name.
+  const alternatives=exact?[]:cities.filter(c=>c.row[8]===row[8]&&c.names.includes(name)).map(c=>c.row);
+  const c=exact??alternatives.find(r=>normalize(r[3])===normalize(row[4]))??(alternatives.length===1?alternatives[0]:undefined);
+  if(!c)return null;
+  return {label:placeLabel({name:c[1],region:c[3],country:c[4]}),latitude:c[5],longitude:c[6]};
 }
 export const geoCatalogStats={cities:cities.length,airports:airports.length,asOf:catalog.generated};
 export function searchGeoCatalog(input:string,limit=8):ResolvedPlace[] {
@@ -35,7 +40,8 @@ export function searchGeoCatalog(input:string,limit=8):ResolvedPlace[] {
    const explicitAirport=term.includes("airport");
    if(!codeExact&&!names.some(n=>n.startsWith(term)))continue;
    // An exact city selection or airport code wins over fuzzy airport matches.
-   const p={id:-1000000000-r[0],name:r[1]+" ("+r[2]+")",region:r[4],country:r[5],latitude:r[6],longitude:r[7],tripCity:airportCity(r)};
+   const city=airportCity(r);
+   const p={id:-1000000000-r[0],name:r[1]+" ("+r[2]+")",region:r[4],country:r[5],latitude:city?.latitude??r[6],longitude:city?.longitude??r[7],...(city?{tripCity:city.label}:{})};
    results.push({place:{...p,label:placeLabel(p)},rank:codeExact?0:explicitAirport?1:3,population:r[10]?10000000:0});
  }
  const seen=new Set<string>();return results.sort((a,b)=>a.rank-b.rank||b.population-a.population||a.place.label.localeCompare(b.place.label)).flatMap(r=>{

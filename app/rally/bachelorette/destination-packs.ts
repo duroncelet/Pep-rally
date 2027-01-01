@@ -61,6 +61,53 @@ export const destinationPacks:Pack[]=[
       pick("Indoor art","Gibbes Museum of Art","Explore American art in the historic downtown area. Check exhibitions, admission and hours before scheduling.","Plan a museum visit","https://www.gibbesmuseum.org/visit/","activity",["art","museum","history","classy","goth","cozy","indoor"]),
     ],
   },
+  {
+    city:"Savannah",state:"GA",region:"Georgia",aliases:["savannah"],latitude:32.0809,longitude:-81.0912,neighborhood:"Savannah Historic District",
+    guide:"https://visitsavannah.com/article/savannah-bachelorette-party-ideas",
+    stay:pick("Home base","Perry Lane Hotel","A historic-district hotel near squares and downtown restaurants. Price rooms against your actual group lodging ceiling.","Check rooms directly","https://www.perrylanehotel.com/stay/","stay"),
+    dinner:pick("Celebration dinner","The Grey","A converted depot dining room with a seasonal menu. Check the reservation calendar and contact the restaurant about group seating.","Check dining details","https://thegreyrestaurant.com/contact/","food"),
+    plantDinner:pick("Plant-friendly dinner","Kayak Kafé","A casual Savannah restaurant with vegetarian and vegan choices. Check the downtown location’s current hours, group seating and menu.","Check menu and locations","https://www.eatkayak.com/","food"),
+    activities:[
+      pick("Art & design","Telfair Museums’ Jepson Center","Contemporary art and architecture in the historic district. Check admission and opening days.","Plan a museum visit","https://www.telfair.org/hours-admission/","activity",["art","museum","classy","cozy","indoor"]),
+      pick("Historic ghost tour","Ghosts & Gravestones Savannah","An evening trolley and historic-site tour built around spooky local stories. It includes stairs and uneven terrain; check access, age guidance, seating and refund policy.","Check tour tickets","https://www.ghostsandgravestones.com/savannah/ghosts-tour-tickets","nightlife",["goth","ghost","spooky","history","show"],{outdoor:true}),
+    ],
+  },
+  {
+    city:"Miami Beach",state:"FL",region:"Florida",aliases:["miami beach","miami"],latitude:25.7907,longitude:-80.1300,neighborhood:"South Beach",
+    guide:"https://www.miamiandbeaches.com/",
+    stay:pick("Home base","The Goodtime Hotel","A South Beach hotel with queen-room choices. If your group plans to stay on the mainland, compare the drive across the causeway and total parking or rideshare costs.","Check rooms directly","https://www.thegoodtimehotel.com/stay/","stay"),
+    dinner:pick("Celebration dinner","Byblos Miami","A South Beach Eastern Mediterranean restaurant with a sharing-oriented menu. Request group seating and confirm menu terms.","Check dinner details","https://byblosmiami.com/","food"),
+    plantDinner:pick("Plant-based dinner","Love Life Cafe","A vegan restaurant in Wynwood on the mainland, with pizza, bowls and sushi. Allow transport from the beach and check seating.","Check the menu and hours","https://lovelifecafe.com/visit","food"),
+    activities:[
+      pick("Indoor art","Pérez Art Museum Miami","A waterfront contemporary art museum on the mainland, with indoor exhibitions. Check opening days, tickets and travel time from the beach.","Plan a museum visit","https://www.pamm.org/en/visit/","activity",["art","museum","classy","goth","cozy","indoor"],{outsideCenter:true}),
+      pick("Indoor design museum","The Wolfsonian–FIU","A South Beach museum focused on design, objects and visual culture. Check its opening days, exhibitions and admission.","Plan a museum visit","https://wolfsonian.org/visit/","activity",["art","museum","design","goth","cozy","classy","indoor"]),
+      pick("Art Deco neighborhood","South Beach Art Deco streets","An outdoor architecture walk around Ocean Drive and the historic district. Schedule early in hot weather and verify any guided tour details.","Explore Miami Beach’s visitor guide","https://www.miamiandbeaches.com/","activity",["architecture","history","outdoor","walking","goth"],{outdoor:true}),
+    ],
+  },
+  {
+    city:"Las Vegas",state:"NV",region:"Nevada",aliases:["las vegas","vegas"],latitude:36.1699,longitude:-115.1398,neighborhood:"Las Vegas Strip",
+    guide:"https://www.visitlasvegas.com/",
+    stay:pick("Home base","Park MGM","A Strip hotel with multiple room types. Price rooms and resort fees together, not just the advertised nightly rate.","Compare hotel rooms","https://parkmgm.mgmresorts.com/en/hotel.html","stay"),
+    dinner:pick("Group dinner","Best Friend at Park MGM","A Korean-LA-inspired restaurant. Check the booking calendar and group dining terms.","See menu and reservations","https://parkmgm.mgmresorts.com/en/restaurants/best-friend.html","food"),
+    plantDinner:pick("Plant-based dinner","Crossroads Kitchen Las Vegas","A plant-based restaurant at Resorts World. Check menu, seating and current reservations.","Check reservations","https://www.crossroadslasvegas.com/","food"),
+    activities:[
+      pick("Immersive indoor art","Meow Wolf Omega Mart","An unusual indoor, immersive art attraction at AREA15. Review admission, group ticket rules, sensory/accessibility information and time needed.","Check ticket options","https://meowwolf.com/visit/las-vegas/tickets","activity",["art","goth","cozy","indoor","creative"]),
+      pick("Evening magic show","Penn & Teller at Rio","A theater-based magic and comedy show away from the Strip. Check exact show dates and group seats; the venue is at Rio rather than Park MGM.","Check show tickets","https://www.riolasvegas.com/shows/penn-teller","nightlife",["magic","show","comedy","indoor"]),
+      pick("Vintage neon","The Neon Museum","An outdoor collection of historic signs. Visit during a cooler block in summer, and check the actual ticket calendar and cancellation terms.","Check visit and ticket information","https://neonmuseum.org/your-visit/","activity",["history","vintage","art","goth","outdoor"],{outdoor:true}),
+    ],
+  },
+  {
+    city:"San Diego",state:"CA",region:"California",aliases:["san diego"],latitude:32.7157,longitude:-117.1611,neighborhood:"Little Italy",
+    guide:"https://www.sandiego.org/",
+    stay:pick("Home base","The Lafayette Hotel","A historic hotel in North Park. Price its room types and compare rides to Little Italy or Balboa Park.","Check room options","https://lafayettehotelsd.com/rooms/","stay"),
+    dinner:pick("Celebration dinner","Juniper & Ivy","A restaurant in Little Italy with private-dining inquiries. Check menu, table availability and the group total.","Check restaurant contact and reservations","https://www.juniperandivy.com/contact/","food"),
+    plantDinner:pick("Plant-based dinner","Donna Jean","Plant-based comfort food in San Diego. Review the current dinner menu and confirm group seating.","Check dinner menu","https://donnajeanrestaurant.com/sd-dinner-menu","food"),
+    activities:[
+      pick("Indoor art","San Diego Museum of Art","An art museum in Balboa Park. Check opening days, ticketing and exhibitions; the outdoor park can be optional.","Plan a museum visit","https://www.sdmart.org/visit-sdma/","activity",["art","museum","classy","cozy","goth","indoor"]),
+      pick("Hotel pool or games","The Lafayette Hotel pool and games","A retro hotel pool or bowling plan. Hotel lounge chairs are for guests; check pool pass and game availability if staying elsewhere.","Check amenities and pool access","https://lafayettehotelsd.com/amenities","activity",["pool","swim","vintage","cozy","outdoor"],{outdoor:true}),
+      pick("On the water","Flagship San Diego Harbor Tour","A narrated harbor cruise. Check weather, departing times, accessible seating and actual tickets.","Check harbor tour options","https://www.flagshipsd.com/cruises/san-diego-harbor-tour","activity",["water","outdoor","boat","history"],{outdoor:true}),
+    ],
+  },
 ];
 export function matchDestinationPack(city:string):Pack|null {
   const [name,region,country,...rest]=city.trim().toLowerCase().split(",").map(s=>s.trim());
@@ -76,7 +123,7 @@ export function packPicks(pack:Pack,start:string,end:string,notes:string,vibe:st
   const noBars=/\b(?:no|skip|avoid|without)\s+(?:alcohol|bars|drinking|nightlife)\b|\b(?:sober|alcohol.free)\b/i.test(notes);
   const noCar=/\b(?:no|without|skip)\s+(?:(?:a|the)\s+)?(?:car|driving|rental car)\b/i.test(notes);
   const months=[start,end].map(v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?Number(v.slice(5,7)):0);
-  const hot=months.some(m=>m>=6&&m<=9)&&["Scottsdale","New Orleans","Charleston"].includes(pack.city);
+  const hot=months.some(m=>m>=6&&m<=9)&&["Scottsdale","New Orleans","Charleston","Savannah","Miami Beach","Las Vegas"].includes(pack.city);
   const wantsWater=/pool|swim|water|boat|cruise/.test(positive);
   const activity=pack.activities.filter(p=>(!noOut||!p.outdoor)&&(!noBars||!p.tags?.includes("bar"))&&(!noWater||!p.tags?.some(t=>["water","pool","swim"].includes(t)))&&(!noCar||!p.outsideCenter)&&(!p.seasonalMonths||months.every(m=>p.seasonalMonths!.includes(m))));
   // Explicit preferences beat general seasonal weighting, but extreme heat never makes
