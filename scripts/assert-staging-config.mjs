@@ -1,0 +1,14 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+const config=JSON.parse(readFileSync(process.argv.includes("--built")?"dist/server/wrangler.json":"wrangler.jsonc","utf8"));
+assert.equal(config.name,"pep-rally-staging","Never deploy this branch to the public Worker.");
+assert.equal(config.account_id,"092de6d273ad0a3e49c6c0eda221958f");
+assert.deepEqual(config.routes||[],[],"Staging has no public-domain routes.");
+assert.equal(config.preview_urls,false,"No anonymous alternate preview hosts.");
+assert.equal(config.assets?.run_worker_first,true,"The access gate must protect static assets too.");
+assert.equal(config.d1_databases?.length,1);
+assert.equal(config.d1_databases[0].database_id,"862784b2-6ed8-40d9-b3de-ef1e62e9ccaa","Staging must never use the production data.");
+assert.equal(config.r2_buckets?.length||0,0,"No production upload bucket on staging.");
+assert.equal(config.vars?.PEP_RALLY_COMMERCE_MODE,"off","No staging payments.");
+assert.equal(config.keep_vars,true,"Existing locked/access settings must be preserved.");
+console.log("Verified staging-only deployment target (separate D1, no production routes or payments).");

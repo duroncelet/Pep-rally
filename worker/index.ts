@@ -1,8 +1,14 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { stagingGate, privateResponse } from "./staging-gate";
 
 interface Env {
+  PEP_RALLY_STAGING_ACCESS_KEY_V2?: string;
+  PEP_RALLY_STAGING_LOCKED?: string;
+  PEP_RALLY_COMMERCE_MODE?: string;
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?:string;
+  CLERK_SECRET_KEY?:string;
   ASSETS: Fetcher;
   DB: D1Database;
   RALLY_UPLOADS: R2Bucket;
@@ -28,20 +34,26 @@ interface ExecutionContext {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const denied=await stagingGate(request,env);
+    if(denied)return denied;
     const url = new URL(request.url);
 
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
-      return handleImageOptimization(request, {
+      return privateResponse(await handleImageOptimization(request, {
         fetchAsset: (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
         transformImage: async (body, { width, format, quality }) => {
           const result = await env.IMAGES.input(body).transform(width > 0 ? { width } : {}).output({ format, quality });
           return result.response();
         },
-      }, allowedWidths);
+      }, allowedWidths));
     }
 
-    return handler.fetch(request, env, ctx);
+    if(request.method==="GET"||request.method==="HEAD"){
+      const asset=await env.ASSETS.fetch(request);
+      if(asset.status!==404)return privateResponse(asset);
+    }
+    return privateResponse(await handler.fetch(request, env, ctx));
   },
 };
 

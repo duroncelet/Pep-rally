@@ -13,7 +13,9 @@
     "deploy:dry": "vinext deploy --dry-run",
     "test": "vinext build && node --test tests/*.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "build:staging": "node scripts/assert-staging-config.mjs && pnpm run build && node scripts/assert-staging-config.mjs --built && node --test tests/*.test.mjs",
+    "deploy:staging": "node scripts/assert-staging-config.mjs --built && wrangler deploy"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.4",
