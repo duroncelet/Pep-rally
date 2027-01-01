@@ -24,9 +24,9 @@ export default function BacheloretteLaunchPage() {
         <div className="shop-hero-copy">
           <span className="eyebrow">THE BACHELORETTE BLUEPRINT</span>
           <h1>Plan a weekend <em>your group can agree on.</em></h1>
-          <p>Put the stay, itinerary, and estimated cost per person in one plan before anyone books.</p>
+          <p>Choose your city, dates, budget and the bride’s vibe. Get an editable weekend itinerary, compare stays and activities, split bills, and send the group one Trip HQ.</p>
           <div><a className="primary center-link" href="/rally/bachelorette">Plan your weekend</a></div>
-          <p className="bach-launch-note">Free. No account needed to start or download your plan. Sign in to save and share a Trip HQ link.</p>
+          <p className="bach-launch-note">Free. No account needed to start or download your plan. Sign in to save and share a Trip HQ link. Keep an editable copy of your plan.</p>
         </div>
         <article className="trip-card bach-launch-example" aria-label="Example weekend estimate">
           <small>EXAMPLE · PALM SPRINGS · 6 PEOPLE</small>

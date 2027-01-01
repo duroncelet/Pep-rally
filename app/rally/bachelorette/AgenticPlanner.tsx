@@ -13,7 +13,7 @@ const questions = [
   { id: "bride", label: "Who are we celebrating?", placeholder: "Her name" },
   { id: "city", label: "Where are you going?", placeholder: "Any city, with state or country" },
   { id: "dates", label: "When is the trip?", placeholder: "" },
-  { id: "headcount", label: "How many people, including the bride?", placeholder: "8" },
+  { id: "headcount", label: "How many people, including the bride?", placeholder: "" },
   { id: "budget", label: "What is the comfortable budget per person?", placeholder: "450" },
   { id: "vibe", label: "What feels most like her?", placeholder: "" },
 ];
@@ -59,6 +59,7 @@ export default function AgenticPlanner({ onApply, isSignedIn }: Props) {
       {question.id === "city" ? <GeoInput value={answers.city || ""} place={place} onCity={city=>answer("city",city)} onPlace={setPlace} label={question.label} autoFocus required/> : question.id === "dates" ? <div className="trip-fields"><label>Arrival date<input type="date" required value={answers.startDate || ""} onChange={e => answer("startDate", e.target.value)}/></label><label>Departure date<input type="date" min={answers.startDate} required value={answers.endDate || ""} onChange={e => answer("endDate", e.target.value)}/></label></div> : question.id === "vibe" ? <div className="agent-choices">{vibes.map(v => <button key={v} type="button" className={answers.vibe === v ? "selected" : ""} aria-pressed={answers.vibe === v} onClick={() => answer("vibe", v)}>{v}</button>)}</div> : <input key={question.id} aria-labelledby="planner-question" autoFocus required type={["budget", "headcount"].includes(question.id) ? "number" : "text"} min="1" step={question.id === "budget" ? "0.01" : "1"} value={answers[question.id] || ""} onChange={e => answer(question.id, e.target.value)} placeholder={question.placeholder}/>}
       {question.id === "dates" && <TripDateNotice city={place?.tripCity || answers.city || ""} start={answers.startDate || ""} end={answers.endDate || ""}/>}
       {question.id === "vibe" && answers.vibe === customVibe && <label>What feels like her? <textarea autoFocus required maxLength={200} placeholder="She loves pottery and vegetarian food. No clubs." value={answers.vibeDetails || ""} onChange={e=>answer("vibeDetails",e.target.value)} /></label>}
+      {question.id === "headcount" && <p>Count everyone who’s going, including the bride and organizer.</p>}
       {question.id === "budget" && <p>In USD, excluding travel to the destination. This is a planning limit; you’ll add actual costs later.</p>}
       {error && <p role="alert">{error}</p>}
       <div className="rally-actions">{index > 0 && <button disabled={busy} type="button" onClick={() => { setIndex(index - 1); setError(""); }}>Back</button>}<button disabled={busy} className="primary" type="submit">{busy ? 'Saving your draft…' : index === questions.length - 1 ? "Create my weekend →" : "Continue →"}</button></div>

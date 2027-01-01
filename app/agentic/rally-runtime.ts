@@ -1,4 +1,5 @@
 import { customVibe, preferenceActivity } from "../rally/bachelorette/recommendations";
+import { localizeItinerary } from "../rally/bachelorette/initial-plan.ts";
 import { destinationFor } from "../rally/bachelorette/destinations";
 export type AskBlock = { id: string; type: "ask"; prompt: string; inputKind: "text" | "choice" | "number"; choices?: string[]; required?: boolean };
 export type GenerateBlock = { id: string; type: "generate"; instruction: string };
@@ -20,7 +21,7 @@ export type ItineraryArtifact = {
   title: string;
   summary: string;
   totalPerPerson: number;
-  days: Array<{ label: string; items: Array<{ time: string; title: string; note: string; estimatedCost: number }> }>;
+  days: Array<{ label: string; items: Array<{ time: string; title: string; note: string; estimatedCost: number; bookingUrl?: string; required?: "required"|"optional" }> }>;
   bookingList: string[];
 };
 
@@ -80,7 +81,7 @@ export function generateBacheloretteArtifact(answers: Record<string, string>): I
     "Big night out": "Easy afternoon and time to get ready",
     "Crafty & cozy": "Creative workshop and cozy dinner in",
   };
-  return {
+  return localizeItinerary({
     title: isCustom ? `A weekend in ${city}` : `${vibe} weekend in ${city}`,
     summary: `${dates} · ${headcount} people · $${budget.toLocaleString()} planning allowance per person, not a live price quote. ${destination ? `Research ${destination.activity.toLowerCase()}; keep ${destination.backup.toLowerCase()} as a backup.` : "Confirm local options before paying."}`,
     totalPerPerson: budget,
@@ -90,7 +91,7 @@ export function generateBacheloretteArtifact(answers: Record<string, string>): I
       { label: "Day 3 · close the loop", items: [{ time: "10:30 AM", title: "Brunch + departures", note: `Leave about $${Math.max(0, buffer)} per person uncommitted for fees, rides, or changes.`, estimatedCost: 0 }] },
     ],
     bookingList: ["Stay with flexible cancellation", "Saturday activity plus backup", "Celebration dinner", "Safe late-night transportation", "Dietary and accessibility confirmations"],
-  };
+  },answers);
 }
 
 export function reviseBacheloretteArtifact(current: ItineraryArtifact, feedback: string, answers: Record<string, string>) {
@@ -100,6 +101,7 @@ export function reviseBacheloretteArtifact(current: ItineraryArtifact, feedback:
     const activity = next.days[1].items[1];
     const originalCost = activity.estimatedCost;
     activity.title = "Low-cost local activity + pool or park time";
+    delete activity.bookingUrl;
     activity.note = "Choose a free or low-cost anchor and keep only one paid reservation.";
     activity.estimatedCost = Math.round(activity.estimatedCost * .45);
     next.totalPerPerson = current.totalPerPerson - originalCost + activity.estimatedCost;
@@ -107,6 +109,7 @@ export function reviseBacheloretteArtifact(current: ItineraryArtifact, feedback:
   } else if (/dinner|restaurant|food/.test(normalized)) {
     const dinner = next.days[1].items[2];
     dinner.title = "Revised celebration dinner";
+    delete dinner.bookingUrl;
     dinner.note = "Compare two restaurants with transparent prix-fixe, deposit, dietary, and cancellation terms.";
   } else if (/relax|slow|less busy|fewer/.test(normalized)) {
     next.days[1].items = [next.days[1].items[0], { ...next.days[1].items[1], time: "2:00 PM", title: "One unhurried signature plan", note: "Protect a three-hour open block before dinner.", estimatedCost: next.days[1].items[1].estimatedCost }, next.days[1].items[2]];

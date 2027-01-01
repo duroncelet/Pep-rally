@@ -19,6 +19,10 @@ test("ships a clear build-and-marketplace homepage", async () => {
   assert.match(page, /Make a plan you can use and download/);
   assert.doesNotMatch(page, /buyer-path/);
   assert.match(page, /bachelorette-pool\.jpg/);
+  assert.match(page, /lush-garden\.jpg/);
+  assert.match(page, /One small job at a time/);
+  assert.match(page, /A garden plan/);
+  assert.match(page, /A bachelorette itinerary/);
   assert.match(await readFile(new URL('../app/originals.ts', import.meta.url), 'utf8'), /lush-garden\.jpg/);
   assert.doesNotMatch(page, /moat|royalty|marketplace fee|funded roadmap|launchpad|pilot cohort/i);
   assert.match(page, /EXPLORE THE MARKETPLACE/);

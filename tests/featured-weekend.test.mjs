@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {featuredWeekend} from "../app/rally/bachelorette/featured-weekend.ts";
+import {tripEventNotices} from "../app/rally/bachelorette/trip-events.ts";
+import {tripNormals} from "../app/rally/bachelorette/trip-weather.ts";
+const city="Palm Springs, California, United States";
+test("same city, same month, different dates: festival warning changes but normals do not",()=>{
+ const calm=featuredWeekend(city,"2027-04-05","2027-04-08",5,"classy chic","Other",200);
+ const busy=featuredWeekend(city,"2027-04-16","2027-04-18",5,"classy chic","Other",200);
+ assert.match(calm.target,/\$200 per night/); assert.doesNotMatch(calm.target,/festival/);
+ assert.match(busy.target,/major desert festival/);
+ assert.deepEqual(tripNormals(city,"2027-04-05","2027-04-08"),tripNormals(city,"2027-04-16","2027-04-18"));
+ assert.ok(busy.picks.some(p=>p.title.includes("Saguaro")));
+ assert.ok(busy.picks.some(p=>p.title.includes("Workshop")));
+ assert.ok(busy.picks.some(p=>p.title.includes("Tramway")&&p.explanation.includes("30–40°F cooler")));
+ assert.ok(busy.picks.some(p=>p.title.includes("Art Museum")));
+ const url=new URL(busy.alternatives[0].url); assert.equal(url.searchParams.get("adults"),"5");assert.equal(url.searchParams.get("checkin"),"2027-04-16");assert.equal(url.searchParams.get("checkout"),"2027-04-18");
+ assert.match(tripEventNotices(city,"2027-04-09","2027-04-11")[0].title,/Weekend 1/);
+ assert.match(tripEventNotices(city,"2027-04-23","2027-04-25")[0].title,/Stagecoach/);
+ assert.equal(tripEventNotices(city,"2027-04-09","2027-04-25").length,3);
+ assert.equal(tripEventNotices(city,"2028-04-16","2028-04-18").length,0);
+ assert.equal(tripEventNotices("Palm Springs, FL","2027-04-16","2027-04-18").length,0);
+ assert.equal(featuredWeekend("Palm Springs, FL","2027-04-16","2027-04-18",5,"","",200),null);
+});
+test("custom preferences affect the named picks, and Louisville is no longer link-only",()=>{
+ const plan=featuredWeekend(city,"2027-04-05","2027-04-08",10,"no car, no bars, vegan, cozy goth","Other",200);
+ assert.ok(plan.picks[0].title.includes("whole-group rental"));
+ assert.ok(plan.picks.some(p=>p.title.includes("Art Museum")));
+ assert.ok(plan.picks.every(p=>!p.title.match(/Tramway|Bootlegger|Workshop Kitchen/)));
+ const louisville=featuredWeekend("Louisville, Kentucky, United States","2027-04-28","2027-04-30",5,"classy chic","Other",200);
+ assert.match(louisville.target,/Derby Week/);
+ assert.ok(louisville.picks.some(p=>p.title.includes("Genevieve")));
+ assert.ok(louisville.picks.some(p=>p.title.includes("Mayan")));
+ assert.ok(louisville.picks.some(p=>p.title.includes("Old Forester")));
+});
