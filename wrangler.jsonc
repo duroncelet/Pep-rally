@@ -4,12 +4,20 @@
   "account_id": "092de6d273ad0a3e49c6c0eda221958f",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-09-20",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "workers_dev": true,
   "preview_urls": true,
   "routes": [
-    { "pattern": "peprally.fun", "custom_domain": true },
-    { "pattern": "www.peprally.fun", "custom_domain": true }
+    {
+      "pattern": "peprally.fun",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.peprally.fun",
+      "custom_domain": true
+    }
   ],
   "assets": {
     "directory": "dist/client",
@@ -36,5 +44,10 @@
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1
+  },
+  "keep_vars": true,
+  "vars": {
+    "PEP_RALLY_COMMERCE_MODE": "off",
+    "PEP_RALLY_PLACES_MODE": "off"
   }
 }

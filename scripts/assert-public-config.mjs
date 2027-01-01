@@ -1,0 +1,18 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+const config=JSON.parse(readFileSync(process.argv.includes("--built")?"dist/server/wrangler.json":"wrangler.jsonc","utf8"));
+assert.equal(config.name,"pep-rally","Only the public Worker may use this manual release path.");
+assert.equal(config.account_id,"092de6d273ad0a3e49c6c0eda221958f");
+assert.deepEqual((config.routes||[]).map(r=>r.pattern).sort(),["peprally.fun","www.peprally.fun"]);
+assert.ok(config.routes.every(r=>r.custom_domain===true));
+assert.equal(config.d1_databases?.length,1);
+assert.equal(config.d1_databases[0].binding,"DB");
+assert.equal(config.d1_databases[0].database_id,"23d0abfc-4278-43cc-88aa-8a3aa3d3e13d");
+assert.equal(config.r2_buckets?.length,1);
+assert.equal(config.r2_buckets[0].binding,"RALLY_UPLOADS");
+assert.equal(config.r2_buckets[0].bucket_name,"pep-rally-uploads");
+assert.equal(config.vars?.PEP_RALLY_COMMERCE_MODE,"off","Payments must remain off.");
+assert.equal(config.vars?.PEP_RALLY_PLACES_MODE,"off","Do not enable paid places providers.");
+assert.equal(config.keep_vars,true,"Existing runtime configuration must be retained.");
+assert.ok(!config.vars?.PEP_RALLY_STAGING_ACCESS_KEY_V2,"Production must not use the staging gate.");
+console.log("Verified public Worker, existing database and upload bucket, payments and places off.");
