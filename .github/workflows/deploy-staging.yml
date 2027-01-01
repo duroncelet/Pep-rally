@@ -10,6 +10,7 @@ concurrency:
 jobs:
   deploy:
     if: github.repository == 'duroncelet/Pep-rally' && github.ref == 'refs/heads/cloud-staging'
+    environment: pep-rally-staging
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
