@@ -19,3 +19,9 @@
 .bach-room .bach-share-pdf[open] label{margin-top:.75rem}
 @media(max-width:480px){.bach-room .bach-plan-picks li{grid-template-columns:minmax(0,1fr)}.bach-room .bach-plan-picks li button{justify-self:start}.bach-room .bach-share-hq .rally-actions .primary{width:100%}}
 @media(max-width:600px){.bach-room .rally-nav{display:flex;flex-wrap:wrap;justify-content:center;padding:0 7px;gap:0}.bach-room .rally-nav button{padding:12px 8px;font-size:11px}.bach-room .category-grid article li button{white-space:normal}.bach-room .rally-content .rally-actions{flex-wrap:wrap}}
+.bach-room .itinerary-refresh{overflow-wrap:anywhere}
+.bach-room .itinerary-refresh ul{padding-left:1.35rem}
+.bach-room .itinerary-refresh li{margin:.35rem 0}
+.bach-room .itinerary-refresh label{display:flex;gap:.55rem;align-items:flex-start;max-width:36rem;margin:.8rem 0}
+.bach-room .itinerary-refresh input[type=checkbox]{flex:none;width:1.1rem;height:1.1rem;min-width:0;margin:.2rem 0 0}
+.bach-room .itinerary-refresh button{white-space:normal;max-width:100%}
