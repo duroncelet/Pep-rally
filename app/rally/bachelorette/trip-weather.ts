@@ -1,5 +1,5 @@
 import { austinClimateSource, austinMonthlyNormals, isAustinTexas } from "./austin-weekend.ts";
-export const palmSpringsClimateSource = "https://www.missioncreeksubbasinsgma.org/wp-content/uploads/2022/03/Vol_I_MCSB_AltPlanUpdate_Report_Final_112321rev.pdf#page=100";
+export const palmSpringsClimateSource = "https://www.ncei.noaa.gov/access/services/data/v1?dataTypes=MLY-TMAX-NORMAL%2CMLY-TMIN-NORMAL&dataset=normals-monthly-1991-2020&format=pdf&stations=USW00093138";
 const monthlyNormals = [[70.5,47.6],[73.7,49.7],[80.6,54.4],[86.7,59.1],[94.7,65.9],[103.6,72.7],[108.6,79.4],[108.1,79.8],[101.8,74.4],[91.1,64.5],[78.7,53.4],[69.2,46.2]];
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const dayMs = 86_400_000;

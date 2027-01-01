@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { austinWeekend } from "./austin-weekend";
+import { featuredWeekend } from "./featured-weekend";
 import { shortlistIdeas } from "./recommendations";
 import MapPlaces from "./MapPlaces";
 import type { ResolvedPlace } from "./planner";
@@ -22,13 +22,13 @@ export default function TripIdeas({ city, vibe, notes, count, start, end, lodgin
   }
   const dates=start&&end&&shortDate(start)&&shortDate(end)?(start===end?shortDate(start):shortDate(start)+" to "+shortDate(end)):"";
   if (!city.trim()) return null;
-  const featured=austinWeekend(city,start,end,count,notes,vibe,lodgingPerNight);
+  const featured=featuredWeekend(city,start,end,count,notes,vibe,lodgingPerNight);
   return <section className="rally-content" aria-label="Trip suggestions">
     <header className="bach-plan-brief"><small>YOUR TRIP, AT A GLANCE</small>
       <h2>{dates ? <>For <strong>{dates}</strong> in </> : "A weekend in "}<strong>{city.split(",")[0]}</strong>.</h2>
       <p>{featured ? "Here’s where I’d start, and how to book each stop." : "Explore places to stay, eat and go out. Check dates and availability with the venue."}</p>
     </header>
-    {featured && <div className="trip-card bach-plan-picks" aria-label="Suggested Austin plan">
+    {featured && <div className="trip-card bach-plan-picks" aria-label="Suggested trip plan">
       <h3>Here’s what I’d do</h3><p>{featured.target}</p>
       <label className="bach-nightly-target">Lodging target per night for the whole group (USD)
         <input type="number" min="0" max="100000" inputMode="numeric" value={lodgingPerNight || ""} onChange={e=>onLodgingPerNight(Math.max(0,Math.min(100000,Number(e.target.value)||0)))}/>
