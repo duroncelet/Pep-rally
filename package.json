@@ -15,7 +15,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "build:staging": "node scripts/assert-staging-config.mjs && pnpm run build && node scripts/assert-staging-config.mjs --built && node --test tests/*.test.mjs",
-    "deploy:staging": "node scripts/assert-staging-config.mjs --built && wrangler deploy"
+    "deploy:staging": "node scripts/assert-staging-config.mjs --built && node scripts/deploy-staging-version.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.4",
