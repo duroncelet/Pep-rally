@@ -20,7 +20,7 @@ export function localizeItinerary(artifact:ItineraryArtifact,answers:Record<stri
   main[2].estimatedCost=Math.round(food*.35*100)/100;
   final[0].estimatedCost=Math.round((food-first[1].estimatedCost-main[0].estimatedCost-main[2].estimatedCost)*100)/100;
   main[1].estimatedCost=Math.round(budget.activities/count*100)/100;
-  final[0].note=`Keep about $${(budget.buffer/count).toFixed(2)} per person uncommitted and $${(budget.transport/count).toFixed(2)} for local rides. Planning allowances only; verify all costs.`;
+  final[0].note=`Leave about $${(budget.buffer/count).toFixed(2)} per person for surprises, plus $${(budget.transport/count).toFixed(2)} for rides around town.`;
   first[0].required="optional";
   main[0].required="optional";
   final[0].required="optional";
@@ -28,14 +28,14 @@ export function localizeItinerary(artifact:ItineraryArtifact,answers:Record<stri
   // Named providers are curated suggestions, never claims of a confirmed reservation.
   const use=(item:typeof main[number],pick:NonNullable<typeof featured>["picks"][number],prefix="")=>{
     item.title=prefix+pick.title;
-    item.note=pick.explanation+" Check dates, total cost and availability directly.";
+    item.note=pick.explanation+"";
     item.bookingUrl=pick.url;
   };
   if(featured) {
     const stay=featured.picks.find(p=>p.kind==="stay");
     const dinner=featured.picks.find(p=>p.kind==="food");
     const activity=featured.picks.find(p=>p.kind==="activity");
-    if(stay)use(first[0],stay,"Price a stay: ");
+    if(stay)use(first[0],stay,"Where to stay: ");
     if(dinner)use(main[2],dinner);
     if(activity) {
       use(main[1],activity);
@@ -50,7 +50,7 @@ export function localizeItinerary(artifact:ItineraryArtifact,answers:Record<stri
       main.push({time:"Evening · check showtime",title:evening.title,note:evening.explanation,estimatedCost:allowance,bookingUrl:evening.url,required:"optional"});
     }
     for(const option of extras.filter(p=>p!==evening).slice(0,3)) {
-      main.push({time:"Flexible · alternative",title:option.title,note:option.explanation+" Swap this for the main activity if the group prefers; check actual cost.",estimatedCost:0,bookingUrl:option.url,required:"optional"});
+      main.push({time:"Flexible · alternative",title:option.title,note:option.explanation+" Another idea if the group wants to swap plans.",estimatedCost:0,bookingUrl:option.url,required:"optional"});
     }
   } else {
     // Unsupported cities get a transparent, actionable local search instead of invented venues.

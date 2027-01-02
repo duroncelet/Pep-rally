@@ -64,7 +64,7 @@ export function tripNormals(city:string,arrive:string,depart:string,selectedPlac
       ...(nearby?{station:nearby.station[1],miles:nearby.miles}:{}),
       high:Math.round(hi),
       low:Math.round(lo),
-      tip:lou&&!nearby ? "Plan for cool mornings and evenings and a chance of rain. Bring a layer and keep an indoor backup." : hi>=84 && lo<65 ? "Plan outdoor time early, bring sun protection, and pack a light layer for dinner. Higher elevations can be much cooler." : hi>=95 ? "Choose indoor or shaded plans in peak heat and schedule outdoor activities early." : lo<60 ? "Bring layers for mornings and evenings and keep an indoor backup." : "Pack for sun during the day, and check conditions again before outdoor bookings.",
+      tip:lou&&!nearby ? "Plan for cool mornings and evenings and a chance of rain. Bring a layer and keep an indoor backup." : hi>=84 && lo<65 ? "Get outdoors early, bring sunscreen and pack a light layer for dinner. It can be cooler in the mountains." : hi>=95 ? "It gets hot. Plan outdoor activities early and stay somewhere you can cool off." : lo<60 ? "Bring a layer for mornings and evenings, and keep something indoors in mind." : "Pack for sunny afternoons and check the forecast before outdoor plans.",
     };
   });
 }

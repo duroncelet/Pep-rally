@@ -14,8 +14,8 @@ test("eight additional destinations produce real named venue ideas and prefilled
    assert.ok(plan.picks.some(p=>p.title===pack.stay.title));
    assert.ok(plan.picks.some(p=>p.title===pack.dinner.title));
    assert.ok(plan.picks.some(p=>p.kind==="activity"));
-   assert.match(plan.target,/\$280 per night/);
-   assert.match(plan.target,/Prices and availability aren’t verified/);
+   assert.match(plan.target,/\$280 (?:a|per) night/);
+   assert.match(plan.target,/current prices and availability before booking/i);
    const rental=new URL(plan.alternatives[0].url);
    assert.equal(rental.hostname,"www.airbnb.com");
    assert.equal(rental.searchParams.get("adults"),"5");

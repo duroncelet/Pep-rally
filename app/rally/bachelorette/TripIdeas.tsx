@@ -25,22 +25,22 @@ export default function TripIdeas({ city, vibe, notes, count, start, end, lodgin
   if (!city.trim()) return null;
   const featured=featuredWeekend(city,start,end,count,notes,vibe,lodgingPerNight);
   return <section className="rally-content" aria-label="Trip suggestions">
-    <header className="bach-plan-brief"><small>YOUR TRIP, AT A GLANCE</small>
+    <header className="bach-plan-brief"><small>LET'S PLAN THE WEEKEND</small>
       <h2>{dates ? <>For <strong>{dates}</strong> in </> : "A weekend in "}<strong>{city.split(",")[0]}</strong>.</h2>
-      <p>{featured ? "Here’s where I’d start, and how to book each stop." : "Explore places to stay, eat and go out. Check dates and availability with the venue."}</p>
+      <p>{featured ? "A few places worth putting on the list." : "Start with a place to stay, then find a great dinner and something fun to do."}</p>
     </header>
     {featured && <div className="trip-card bach-plan-picks" aria-label="Suggested trip plan">
-      <h3>Here’s what I’d do</h3><p>{featured.target}</p>
-      <label className="bach-nightly-target">Lodging target per night for the whole group (USD)
+      <h3>A few ideas for your group</h3><p>{featured.target}</p>
+      <label className="bach-nightly-target">What the group wants to spend per night on a stay
         <input type="number" min="0" max="100000" inputMode="numeric" value={lodgingPerNight || ""} onChange={e=>onLodgingPerNight(Math.max(0,Math.min(100000,Number(e.target.value)||0)))}/>
       </label>
-      <ol>{featured.picks.map(p=><li key={p.url}><div><small>{p.phase}</small><h4>{p.title}</h4><p>{p.explanation}</p><a href={p.url} target="_blank" rel="noreferrer">{p.action} ↗</a></div><button type="button" disabled={isSaved(p.kind,p.url)} aria-label={`Save ${p.title}`} onClick={()=>saveIdea(p.kind,p.title,p.url)}>{isSaved(p.kind,p.url) ? "Saved" : "Save idea"}</button>{p.kind!=="stay" && <button type="button" disabled={isInItinerary(p.url)} onClick={()=>onAddToItinerary(p.title,p.url,p.explanation)}>{isInItinerary(p.url)?"In your itinerary":"Add to itinerary"}</button>}{savedIdea===p.url && <small role="status">Added to your shortlist.</small>}</li>)}</ol>
+      <ol>{featured.picks.map(p=><li key={p.url}><div><small>{p.phase}</small><h4>{p.title}</h4><p>{p.explanation}</p><a href={p.url} target="_blank" rel="noreferrer">{p.action} ↗</a></div><button type="button" disabled={isSaved(p.kind,p.url)} aria-label={`Save ${p.title}`} onClick={()=>saveIdea(p.kind,p.title,p.url)}>{isSaved(p.kind,p.url) ? "Saved" : "Save idea"}</button>{p.kind!=="stay" && <button type="button" disabled={isInItinerary(p.url)} onClick={()=>onAddToItinerary(p.title,p.url,p.explanation)}>{isInItinerary(p.url)?"In your itinerary":"Add to itinerary"}</button>}{savedIdea===p.url && <small role="status">Saved to your list.</small>}</li>)}</ol>
       <p>{featured.alternatives.map(a=><span key={a.url}><a href={a.url} target="_blank" rel="noreferrer">{a.label} ↗</a><br/></span>)}</p>
     </div>}
-    <details className="trip-card" open={!featured}><summary>More places and activities to compare</summary>
+    <details className="trip-card" open={!featured}><summary>More ideas to explore</summary>
     <div className="category-grid">{shortlistIdeas(city,vibe,notes,count,start,end).map(group=><article key={group.kind} className="trip-card">
       <h3>{group.heading}</h3>
-      <ul>{group.items.map(item=><li key={item.url}><div><a href={item.url} target="_blank" rel="noreferrer">{item.title} ↗</a><p><small>{item.named ? "Venue website" : "Provider search"} · {item.note}</small></p></div>{(group.kind !== "stay" || item.stayKind) && <button type="button" aria-label={`Save ${item.title}`} disabled={isSaved(group.kind,item.url)} onClick={()=>saveIdea(group.kind,item.title,item.url)}>{isSaved(group.kind,item.url) ? "Saved" : "Save idea"}</button>}{group.kind!=="stay" && <button type="button" disabled={isInItinerary(item.url)} onClick={()=>onAddToItinerary(item.title,item.url,item.note)}>{isInItinerary(item.url)?"In your itinerary":"Add to itinerary"}</button>}{savedIdea===item.url && <small role="status">Added to your shortlist.</small>}</li>)}</ul>
+      <ul>{group.items.map(item=><li key={item.url}><div><a href={item.url} target="_blank" rel="noreferrer">{item.title} ↗</a><p><small>{item.named ? "Visit their site" : "Search for options"} · {item.note}</small></p></div>{(group.kind !== "stay" || item.stayKind) && <button type="button" aria-label={`Save ${item.title}`} disabled={isSaved(group.kind,item.url)} onClick={()=>saveIdea(group.kind,item.title,item.url)}>{isSaved(group.kind,item.url) ? "Saved" : "Save idea"}</button>}{group.kind!=="stay" && <button type="button" disabled={isInItinerary(item.url)} onClick={()=>onAddToItinerary(item.title,item.url,item.note)}>{isInItinerary(item.url)?"In your itinerary":"Add to itinerary"}</button>}{savedIdea===item.url && <small role="status">Saved to your list.</small>}</li>)}</ul>
     </article>)}</div>
     <MapPlaces key={city} place={place} capitalCity={city.split(",")[0]} onSave={saveIdea} isSaved={isSaved} onAddToItinerary={onAddToItinerary} isInItinerary={isInItinerary}/></details>
   </section>;

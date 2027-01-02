@@ -51,3 +51,12 @@ test('trip editing guards publication while leaving the existing share link inta
   assert.match(share,/disabled=\{busy\|\|Boolean\(blockedReason\)\}/);
   assert.match(share,/onClick=\{copy\}/);
 });
+
+test('lodging nights follow date edits, including returning to the original reviewed dates',async()=>{
+ const {lodgingNights}=await import('../app/rally/bachelorette/refresh-plan.ts');
+ assert.equal(lodgingNights('2027-04-29','2027-05-02'),3);
+ assert.equal(lodgingNights('2027-04-08','2027-04-12'),4);
+ assert.equal(lodgingNights('2027-04-29','2027-05-02'),3);
+ assert.equal(lodgingNights('2027-04-29','2027-04-29'),1);
+ assert.equal(lodgingNights('2027-04-29','2027-04-28'),null);
+});

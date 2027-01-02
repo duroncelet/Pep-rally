@@ -95,12 +95,12 @@ test('local shopping links point at live map searches for the trip place', () =>
 
 test('guardrails, house hub, planner mode, and order list are wired in the workspace', async () => {
   const page = await readFile(new URL('../app/rally/bachelorette/page.tsx', import.meta.url), 'utf8');
-  assert.match(page, /Schedule check/);
+  assert.match(page, /Give yourselves some breathing room/);
   assert.match(page, /Must-do or optional/);
-  assert.match(page, /House hub/);
-  assert.match(page, /Who is planning this trip/);
-  assert.match(page, /What the group signed up for/);
-  assert.match(page, /What the bride envisions/);
+  assert.match(page, /House and arrival details/);
+  assert.match(page, /Who.s planning the trip/);
+  assert.match(page, /What is everyone expecting/);
+  assert.match(page, /What does the bride want/);
   assert.match(page, /<OrderList/);
   assert.match(page, /localShoppingLinks/);
   assert.match(page, /version: 7/);
