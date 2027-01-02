@@ -3,6 +3,7 @@ type CheckAccess = (slug: string) => Promise<{signedIn:boolean;unlocked:boolean}
 async function checkPurchase(slug:string){return (await import('../../pdf-access.ts')).purchasedRallyAccess(slug)}
 export function createStudyDeckPost(checkAccess:CheckAccess=checkPurchase){
   return async function POST(request:Request){
+    if(request.headers.get("origin")!==new URL(request.url).origin)return Response.json({error:"Open Study Sprint first."},{status:403});
     try{
       const access=await checkAccess('study-sprint');
       if(!access.signedIn||!access.unlocked)return Response.json({error:access.signedIn?'Unlock Study Sprint to download your game.':'Sign in to download your game.'},{status:access.signedIn?403:401});

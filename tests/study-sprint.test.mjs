@@ -25,7 +25,7 @@ test('validation rejects duplicate questions, oversized and empty cards, strips 
  assert.deepEqual(validateStudyDeck({title:'t',cards:[{question:' q ',answer:'a',extra:'private'}]}),{title:'t',cards:[{question:'q',answer:'a'}]});
 });
 test('download checks purchase server-side and returns portable file only for an unlocked buyer',async()=>{
- const req=()=>new Request('https://peprally.fun/api/study-deck',{method:'POST',body:JSON.stringify(EXAMPLES.reasoning)});
+ const req=()=>new Request('https://peprally.fun/api/study-deck',{method:'POST',headers:{origin:'https://peprally.fun'},body:JSON.stringify(EXAMPLES.reasoning)});
  let response=await createStudyDeckPost(async()=>({signedIn:false,unlocked:false}))(req());assert.equal(response.status,401);
  response=await createStudyDeckPost(async()=>({signedIn:true,unlocked:false}))(req());assert.equal(response.status,403);
  response=await createStudyDeckPost(async(slug)=>{assert.equal(slug,'study-sprint');return {signedIn:true,unlocked:true}})(req());assert.equal(response.status,200);assert.match(response.headers.get('content-disposition'),/study-sprint.html/);assert.match(response.headers.get('cache-control'),/no-store/);assert.match(await response.text(),/Logical reasoning warm-up/);

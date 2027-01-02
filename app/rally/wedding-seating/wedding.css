@@ -60,7 +60,5 @@
 .ws-export-grid article{display:flex;flex-direction:column;align-items:start}
 .ws-export-grid article button{margin-top:auto}
 .ws-footer{font-size:.85rem}
-.wedding-print{display:none}
 @media(max-width:760px){.ws-hero,.ws-panels,.ws-plan-head{grid-template-columns:1fr}.ws-hero>aside{transform:none}.ws-plan-head p{grid-column:auto}.ws-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.ws-nav .brand{width:100%}.ws-nav{font-size:.9rem}}
 @media(max-width:420px){.ws-guest-row,.ws-table-edit,.ws-preferences{grid-template-columns:1fr}.ws-nav{gap:.65rem}.ws-actions button{width:100%}.ws-plan-head .ws-actions{margin:.25rem 0}}
-@media print{@page{margin:12mm}.wedding-shell{padding:0;max-width:none;background:white!important;color:black}.wedding-screen{display:none!important}.wedding-print{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.3cm;align-items:start}.wedding-print article{height:5cm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;break-inside:avoid;border:1px dashed #999;padding:.5cm;overflow-wrap:anywhere}.wedding-print strong{font:24pt Georgia,serif;margin:.25cm 0}.wedding-print small{font:9pt system-ui,sans-serif}.wedding-print b{font:13pt system-ui,sans-serif}}

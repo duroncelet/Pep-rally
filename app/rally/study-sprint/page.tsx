@@ -21,7 +21,7 @@ export default function StudySprint(){
   const [status,setStatus]=useState("");
   const [busy,setBusy]=useState(false);
   const parsed=useMemo(()=>parseStudyNotes(notes),[notes]);
-  useEffect(()=>{fetch("/api/rally-access?slug=study-sprint").then(r=>r.ok?r.json():null).then(d=>setUnlocked(d?.unlocked===true)).catch(()=>{});},[]);
+  useEffect(()=>{try{const raw=sessionStorage.getItem("pep-study-checkout");if(raw){sessionStorage.removeItem("pep-study-checkout");const v=JSON.parse(raw);if(Date.now()-v.time<3600000){const d=validateStudyDeck(v.deck);if(d){setTitle(d.title);setNotes(notesFor(d));setDeck(d);setRound(roundFor("flash",d.cards,d.cards));setTick(Date.now());}}}}catch{};fetch("/api/rally-access?slug=study-sprint").then(r=>r.ok?r.json():null).then(d=>setUnlocked(d?.unlocked===true)).catch(()=>{});},[]);
   useEffect(()=>{if(!round||round.end)return;const id=setInterval(()=>setTick(Date.now()),1000);return()=>clearInterval(id);},[round?.start,round?.end]);
   function begin(mode:Mode,cards?:StudyCard[]){
     if(!deck)return;
@@ -42,6 +42,7 @@ export default function StudySprint(){
       return {...r,index,correct:r.correct+(ok?1:0),streak:ok?r.streak+1:0,missed:ok?r.missed:[...r.missed,c],end:index===r.queue.length?Date.now():null,options:r.queue[index]?choiceOptions(r.queue[index],deck.cards):[],answer:null,revealed:false};
     });
   }
+  function purchaseOptions(){if(deck){try{sessionStorage.setItem("pep-study-checkout",JSON.stringify({time:Date.now(),deck}))}catch{setStatus("Your browser could not keep the deck during checkout. Open the listing in another tab.");return}}location.href="/discover/study-sprint";}
   async function download(){
     if(!deck||busy)return;setBusy(true);setStatus("Preparing your game…");
     try{
@@ -63,7 +64,7 @@ export default function StudySprint(){
         <div className="study-samples"><button type="button" onClick={()=>loadExample("reasoning")}>LSAT reasoning warm-up</button><button type="button" onClick={()=>loadExample("anatomy")}>Nursing anatomy warm-up</button></div>
         <label>Deck name<input maxLength={100} value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Biology midterm"/></label>
         <label>Question and answer pairs<textarea value={notes} maxLength={95000} rows={10} onChange={e=>setNotes(e.target.value)} placeholder={"What is a premise? | Evidence offered in support of a claim.\nWhat is a counterexample? | A case that disproves a general claim."}/></label>
-        <p className="study-help">One pair per line. Separate questions and answers with a bar (|), a tab, or a colon followed by a space. This makes cards from your notes; it does not invent answers or use official exam questions. No patient identifiers or confidential notes.</p>
+        <p className="study-help">Put one pair on each line, separated by |, a tab, or a colon and a space. Use your own notes. These aren’t official exam questions. Leave out patient names and confidential details.</p>
         <p role="status" className="study-count">{parsed.cards.length} card{parsed.cards.length===1?"":"s"} ready{parsed.skipped? ` · ${parsed.skipped} line(s) skipped: check format, length or 100-card limit`:""}{parsed.duplicate?` · ${parsed.duplicate} repeated question(s) skipped`:""}</p>
         <button className="study-primary" disabled={!parsed.cards.length} onClick={createDeck}>{deck?"Update deck & restart":"Start studying"} →</button>
         {edited&&<p role="status">Notes changed. Update the deck when you're ready; your current round is unchanged.</p>}
@@ -81,9 +82,9 @@ export default function StudySprint(){
             </>}
           </article>
         </>}
-        <p className="study-help">A study aid, not an official test or a prediction of your exam score. Check the answers against your course materials.</p>
+        <p className="study-help">Double-check the cards against your class notes. This isn’t an official practice test.</p>
       </section>
     </div>
-    <section className="study-keep"><div><small>03 · KEEP YOUR GAME</small><h2>Make it yours. Take it anywhere.</h2><p>Download your deck as a single HTML mini-app with both play modes and missed-card replay. Open it offline, or bring the file to your own web editor. Your notes stay in this browser until you download.</p></div><div>{unlocked?<button className="study-primary" disabled={!deck||busy} onClick={download}>{busy?"Preparing…":"Download my game"}</button>:<><b>$10 one-time · planned</b><p>The free preview lets you play now. The offline download is not on sale yet.</p><a href="/discover/study-sprint">See what's included →</a></>}<p role="status">{status}</p></div></section>
+    <section className="study-keep"><div><small>03 · KEEP YOUR GAME</small><h2>Make it yours. Take it anywhere.</h2><p>Download your deck as a single HTML mini-app with both play modes and missed-card replay. Open it offline, or bring the file to your own web editor. Your notes stay on this device until you request a download.</p></div><div>{unlocked?<button className="study-primary" disabled={!deck||busy} onClick={download}>{busy?"Preparing…":"Download my game"}</button>:<><b>$10 one-time · planned</b><p>Play as much as you like. When checkout is available, buy once to keep your game.</p><button disabled={!deck} onClick={purchaseOptions}>See purchase options →</button></>}<p role="status">{status}</p></div></section>
   </main>
 }
