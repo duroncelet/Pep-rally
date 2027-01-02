@@ -22,6 +22,22 @@ export type RallyConcept = {
 
 export const rallyConcepts: RallyConcept[] = [
   {
+    slug: "study-sprint",
+    title: "Study Sprint",
+    category: "Study",
+    forWhom: "Students studying for nursing, NCLEX, LSAT or any test with their own materials",
+    promise: "Turn question-and-answer notes into flashcards, a quiz game and a reusable offline mini-app.",
+    inputs: ["Study questions and answers", "Deck name"],
+    outcome: ["Interactive flashcards and shuffled quizzes", "Correct answers, streaks and elapsed time", "Replay missed questions", "An offline game in a single HTML file"],
+    guardrail: "Use your own verified study notes. The examples are original terminology exercises, not official exam material or medical guidance. Do not add patient identifiers.",
+    maker: "Pep Rally",
+    status: "working",
+    href: "/rally/study-sprint",
+    accent: "yellow",
+    monogram: "SS",
+    priceCents: 1000,
+  },
+  {
     slug: "clinical-rotation-pocket-prep",
     title: "Clinical Rotation Pocket Prep",
     category: "Study",

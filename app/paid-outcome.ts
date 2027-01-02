@@ -20,6 +20,7 @@ export function paidOutcomeFromInput(slug: string, value: unknown): OutcomeDocum
   try {
     let result: WorkingResult;
     switch (slug) {
+      case 'study-sprint': return null; // Standalone game, not a generic PDF or hosted share.
       case 'iep-meeting-organizer': {
         if (!Array.isArray(value.goals) || !Array.isArray(value.evidence) || !Array.isArray(value.decisions)) return null;
         const input = value as IepInput;
