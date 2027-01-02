@@ -12,7 +12,7 @@ test("ships a clear build-and-marketplace homepage", async () => {
 
   assert.match(layout, /Pep Rally/);
   assert.match(page, /THE MARKETPLACE FOR EVERYDAY MINI-APPS/);
-  assert.match(page, /Publish a Rally/);
+  assert.match(page, /List your app/);
   assert.match(page, /What’s on your list/);
   assert.match(page, /FREE · READY TO USE/);
   assert.doesNotMatch(page, /Get the Blueprint · \$18|test checkout/i);
@@ -194,7 +194,8 @@ test("keeps the public connection page consumer-safe while preserving secure con
   assert.match(route, /OPENAI_API_KEY/);
   assert.match(route, /Boolean\(env\.DB\)/);
   assert.match(route, /Boolean\(env\.RALLY_UPLOADS\)/);
-  assert.match(builder, /Everything around the mini-app, together/);
+  assert.match(builder, /What Pep Rally does for you/);
+  assert.match(builder, /You keep hosting your own app/);
   assert.match(checkout, /checkoutReadiness/);
   assert.doesNotMatch(checkout, /test_succeeded/);
   assert.match(stripe, /payment_status/);

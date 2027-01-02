@@ -1,6 +1,7 @@
 import { avg, count, desc, eq } from "drizzle-orm";
 import { getChatGPTUser, chatGPTSignInPath } from "../../chatgpt-auth";
 import { getDb } from "../../../db";
+import { creatorUrl } from "../../creator-listing";
 import { creatorApps, rallyReviews, gardenPlans, partyPlans } from "../../../db/schema";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +48,7 @@ export async function GET() {
     }];
   }));
 
-  const listings = communityRows.map((item) => ({ ...item, sourceUrl: item.accessModel === "free" ? item.sourceUrl : null }));
+  const listings = communityRows.filter(item=>item.accessModel==="free" && creatorUrl(item.sourceUrl)).map(item=>({...item,sourceUrl:creatorUrl(item.sourceUrl)}));
   return Response.json({ stats, listings });
 }
 
