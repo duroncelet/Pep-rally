@@ -1,5 +1,7 @@
 type Config=Record<string,string|undefined>;
 export function checkoutReadiness(config:Config,userId:string,slug:string) {
+ // Wedding seating has no server entitlement or hosted persistence yet.
+ if(slug==="wedding-seating")return {enabled:false,mode:"off" as const};
  const mode=config.PEP_RALLY_COMMERCE_MODE;
  const secret=config.STRIPE_SECRET_KEY||'';
  const testers=(config.PEP_RALLY_CHECKOUT_TESTERS||'').split(',').map(s=>s.trim()).filter(Boolean);

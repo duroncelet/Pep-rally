@@ -45,7 +45,7 @@ const samples = {
 
 const PACKET_MARKET = ['iep-meeting-organizer', 'roommate-move-out-splitter', 'etsy-profit-pricing-desk', 'clinical-rotation-pocket-prep', 'farmers-market-morning-board', 'home-project-bid-compare', 'festival-planner'];
 const SITE_MARKET = ['travel-proposal-studio', 'home-project-bid-compare', 'festival-planner'];
-const PORTABLE_GAMES = ['study-sprint'];
+const PORTABLE_GAMES = ['study-sprint','wedding-seating'];
 const ORIGINALS = ['bachelorette-blueprint', 'garden-planner'];
 const DELISTED = ['nclex-study-sprint', 'care-circle-coordinator', 'flashcard-shop-studio'];
 

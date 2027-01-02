@@ -157,6 +157,22 @@ export const rallyConcepts: RallyConcept[] = [
     monogram: "FP",
     priceCents: 1000,
   },
+  {
+    slug: "wedding-seating",
+    title: "Wedding Seating Rally",
+    category: "Plan",
+    forWhom: "Couples and wedding planners organizing reception tables",
+    promise: "Turn your guest list into a seating chart, print place cards, and give guests an easy way to find their table.",
+    inputs: ["Guest names and private meal notes", "Tables and their capacities", "Who should sit together or apart"],
+    outcome: ["Editable seating chart with conflict warnings", "Printable place cards", "Private venue and catering CSV", "Downloadable guest-only find-your-seat mini-app"],
+    guardrail: "Confirm the venue layout and meal requirements before sharing. Guest exports show names and table assignments only; meal notes and preferences stay private.",
+    maker: "Pep Rally",
+    status: "working",
+    href: "/rally/wedding-seating",
+    accent: "coral",
+    monogram: "WS",
+    priceCents: 1000,
+  },
 ];
 
 export const findConcept = (slug: string) => rallyConcepts.find((item) => item.slug === slug);

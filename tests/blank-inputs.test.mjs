@@ -28,8 +28,8 @@ function renderedText(result) {
   return [result.headline, result.summary, ...result.sections.flatMap((section) => [section.intro ?? "", ...section.items])].join("\n");
 }
 
-// Study Sprint uses dedicated note validation and preview tests, not createWorkingResult.
-for (const concept of rallyConcepts.filter(c => c.slug !== "study-sprint")) {
+// Study Sprint and Wedding Seating use dedicated validation and preview tests, not createWorkingResult.
+for (const concept of rallyConcepts.filter(c => !["study-sprint","wedding-seating"].includes(c.slug))) {
   test(`blank preview for ${concept.slug} contains no filler`, () => {
     const result = createWorkingResult(concept, {});
     const text = renderedText(result);

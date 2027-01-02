@@ -12,6 +12,6 @@ test('delisted Rallies no longer resolve from the catalog',()=>{
  for (const slug of ['nclex-study-sprint','flashcard-shop-studio','care-circle-coordinator']) {
   assert.equal(findConcept(slug),undefined,`${slug} should be delisted`);
  }
- assert.equal(rallyConcepts.length,9); // 8 previous listings + the original, bring-your-own-notes Study Sprint
+ assert.equal(rallyConcepts.length,10); // 8 previous listings + Study Sprint + Wedding Seating
  assert.doesNotMatch(rallyConcepts.map((item)=>item.title).join(' '),/NCLEX|Flashcard Shop|Care Circle/);
 });
