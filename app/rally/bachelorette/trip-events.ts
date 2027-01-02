@@ -22,6 +22,7 @@ const newOrleans2027 = [
 const scottsdale2027=[{title:"Your trip overlaps the WM Phoenix Open",start:"2027-02-08",end:"2027-02-14",dates:"February 8–14, 2027 · TPC Scottsdale",source:"https://wmphoenixopen.com/event-schedule/",advice:"The tournament can make Scottsdale pricier and busier. Check rooms and dinner reservations before booking."}];
 
 const additional2027=[
+  {names:["new york city","new york","nyc"],regions:["ny","new york"],title:"Your trip overlaps the NYC Marathon",start:"2027-11-07",end:"2027-11-07",dates:"November 7, 2027",source:"https://organizations.nyrr.org/sites/organization_sites/ecfe1fb6ea720a32f9da/pages/2027_tcs_new_york_city_marathon"},
   {names:["savannah"],regions:["ga","georgia"],title:"Your trip overlaps Savannah’s St. Patrick’s Day parade",start:"2027-03-17",end:"2027-03-17",dates:"March 17, 2027",source:"https://visitsavannah.com/event/savannah-st-patricks-day-parade-2027/12951"},
   {names:["miami beach","miami"],regions:["fl","florida"],title:"Your trip overlaps Art Basel Miami Beach",start:"2027-12-03",end:"2027-12-05",dates:"December 3–5, 2027",source:"https://www.artbasel.com/miami-beach"},
   {names:["las vegas","vegas"],regions:["nv","nevada"],title:"Your trip overlaps CES",start:"2027-01-06",end:"2027-01-09",dates:"January 6–9, 2027",source:"https://www.ces.tech/about-ces/about-ces/"},

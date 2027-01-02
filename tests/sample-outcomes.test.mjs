@@ -15,7 +15,10 @@ test('both samples exist, validate, and carry the full finished shape', () => {
     assert.ok(sample.document.sections.length >= 4, `${slug} is too thin to be a finished example`);
   }
   const bach = SAMPLE_OUTCOMES['sample-bachelorette-blueprint'].document;
-  assert.deepEqual(bach.sections.map((s) => s.heading), ['The weekend', 'Stay shortlist', 'Packing', 'Group and RSVP', 'Suggested repayments']);
+  assert.deepEqual(bach.sections.map((s) => s.heading), ['Before you book', 'The weekend', 'Check or book', 'What it’ll cost', 'What to pack', 'Stay shortlist', 'Packing', 'Group and RSVP', 'Suggested repayments']);
+  assert.match(JSON.stringify(bach),/Jazz Fest/);
+  assert.match(JSON.stringify(bach),/not confirmed/);
+  assert.ok(bach.sections.find(s=>s.heading==="Check or book").rows.some(row=>row[1]==="https://snugjazz.com/"));
   const garden = SAMPLE_OUTCOMES['sample-garden-planner'].document;
   assert.deepEqual(garden.sections.map((s) => s.heading), ['This week', 'Bed 1', 'Bed 2', 'My planting calendar', 'Care board', 'Forecast note']);
   // The garden sample never includes the private journal.

@@ -1,4 +1,4 @@
-import { matchDestinationPack,packPicks } from "./destination-packs.ts";
+import { matchDestinationPack,packPicks,packCountry,nycStayAdvice,nycShortStayGuide } from "./destination-packs.ts";
 import { austinWeekend } from "./austin-weekend.ts";
 import { tripEventNotices } from "./trip-events.ts";
 import { shortlistIdeas } from "./recommendations.ts";
@@ -17,16 +17,19 @@ export function featuredWeekend(city:string,start:string,end:string,count:number
   const pack=matchDestinationPack(city);
   if(pack) {
     const group=Number.isFinite(count)?Math.max(1,Math.min(100,Math.floor(count))):1;
-    const rental=new URL("https://www.airbnb.com/s/"+encodeURIComponent(pack.neighborhood.replace(/\s+/g,"-"))+"--"+encodeURIComponent(pack.state)+"/homes");
-    rental.searchParams.set("query",pack.neighborhood+", "+pack.region);
+    const location=pack.country?[pack.neighborhood,pack.city,packCountry(pack)]:[pack.neighborhood,pack.state];
+    const rental=new URL("https://www.airbnb.com/s/"+location.map(x=>encodeURIComponent(x.replace(/\s+/g,"-"))).join("--")+"/homes");
+    rental.searchParams.set("query",pack.country?location.join(", "):pack.neighborhood+", "+pack.region);
+    const hotelSearch=new URL("https://www.expedia.com/Hotel-Search");hotelSearch.searchParams.set("destination",[pack.city,pack.region,packCountry(pack)].join(", "));hotelSearch.searchParams.set("adults",String(group));
+    if(/^\d{4}-\d{2}-\d{2}$/.test(start)&&/^\d{4}-\d{2}-\d{2}$/.test(end)&&end>start){hotelSearch.searchParams.set("startDate",start);hotelSearch.searchParams.set("endDate",end);}
     rental.searchParams.set("adults",String(group));
     if(/^\d{4}-\d{2}-\d{2}$/.test(start)&&/^\d{4}-\d{2}-\d{2}$/.test(end)&&end>start){rental.searchParams.set("checkin",start);rental.searchParams.set("checkout",end);}
-    const budget=nightly>0&&Number.isFinite(nightly)?"Aim for $"+Math.round(nightly).toLocaleString("en-US")+" a night for the whole group. ":"";
+    const budget=nightly>0&&Number.isFinite(nightly)?"Aim for $"+Math.round(nightly).toLocaleString("en-US")+" a night for the whole group"+(pack.country?" (USD)":"")+". ":"";
     const event=tripEventNotices(city,start,end)[0];
-    const target=budget+(event?"Start with rooms: "+event.title.replace("Your trip overlaps ","")+" is happening then. ":"Check the full price, including fees. ")+"Check current prices and availability before booking.";
+    const target=budget+(pack.hotelFirst?nycStayAdvice+" ":"")+(event?"Start with rooms: "+event.title.replace("Your trip overlaps ","")+" is happening then. ":"Check the full price, including fees. ")+"Check current prices and availability before booking.";
     const {dinner,activities}=packPicks(pack,start,end,notes,vibe);
-    const stay:Pick=group<=8?pack.stay:{phase:"Home base",title:"Whole-group rental near "+pack.neighborhood,explanation:"Look for enough actual beds for everyone, and check the house rules and distance from your plans.",action:"Search rentals for your dates",url:rental.href,kind:"stay"};
-    return {target,picks:[stay,dinner,...activities],alternatives:[{label:"Compare group rentals on Airbnb",url:rental.href},{label:"See more local favorites",url:pack.guide}]};
+    const stay:Pick=group<=8?pack.stay:pack.hotelFirst?{phase:"Where to stay",title:"Hotel rooms near "+pack.neighborhood,explanation:"Ask a few hotels about a group rate and enough rooms on the same floor.",action:"Compare hotel rooms",url:hotelSearch.href,kind:"stay"}:{phase:"Home base",title:"Whole-group rental near "+pack.neighborhood,explanation:"Look for enough actual beds for everyone, and check the house rules and distance from your plans.",action:"Search rentals for your dates",url:rental.href,kind:"stay"};
+    return {target,picks:[stay,dinner,...activities],alternatives:[...(pack.hotelFirst?[{label:"Compare hotel rooms",url:hotelSearch.href},{label:"NYC rules for short stays",url:nycShortStayGuide}]:[{label:"Compare group rentals on Airbnb",url:rental.href}]),{label:"See more local favorites",url:pack.guide}]};
   }
 
   const palm=localCity(city,"palm springs","ca","california");

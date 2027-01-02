@@ -57,7 +57,8 @@ export function localizeItinerary(artifact:ItineraryArtifact,answers:Record<stri
     const groups=shortlistIdeas(city,vibe,vibeDetails,count,startDate,endDate);
     const activity=groups.find(g=>g.kind==="activity")?.items[0];
     const foodPick=groups.find(g=>g.kind==="food")?.items[0];
-    const stay=groups.find(g=>g.kind==="stay")?.items.find(p=>p.url.startsWith("https://www.airbnb.com/"));
+    const stayItems=groups.find(g=>g.kind==="stay")?.items||[];
+    const stay=stayItems.find(p=>p.url.startsWith("https://www.airbnb.com/"))||stayItems.find(p=>p.url.startsWith("https://www.expedia.com/"));
     if(activity)main[1].bookingUrl=activity.url;
     if(foodPick)main[2].bookingUrl=foodPick.url;
     if(stay)first[0].bookingUrl=stay.url;

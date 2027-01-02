@@ -53,14 +53,14 @@ test("ships the homepage waitlist: band, public POST route, D1 storage", async (
   assert.match(creators, /href="\/build".*?<WaitlistForm audience="creator" \/>/s);
   assert.match(marketplace, /<WaitlistForm audience="buyer" \/>/);
   assert.equal((home.match(/<WaitlistForm /g) ?? []).length, 2);
-  assert.match(form, /Paid Rallies aren’t on sale yet\./);
+  assert.match(form, /Want first access to new Rallies\?/);
   assert.match(form, /Join the creator waitlist/);
   assert.match(form, /fetch\("\/api\/waitlist", \{\s*method: "POST"/);
   assert.match(form, /JSON\.stringify\(\{ email, source, audience \}\)/);
   assert.match(form, /type="email"\s+required/);
-  assert.match(form, /You're on the list\. You'll get first access when paid Rallies open, plus launch updates\./);
+  assert.match(form, /You're on the list\. We'll let you know when new Rallies launch\./);
   assert.match(form, /You're already on the list\./);
-  assert.match(form, /Something went wrong — try again in a minute\./);
+  assert.match(form, /Something went wrong\. Try again in a minute\./);
   assert.match(route, /const audience = body\.audience \?\? "buyer"/);
   assert.match(route, /audience !== "buyer" && audience !== "creator"/);
   assert.match(route, /source,\s*audience,/);
