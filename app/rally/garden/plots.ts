@@ -13,7 +13,7 @@ export function resizePlot(plot:Plot,rows:number,columns:number):Plot {
 export const plotKinds=['Raised bed','In-ground bed','Container','Indoor tray'];
 export function makePlots(space:string,count:number,length:number,width:number,slots:string[]):Plot[] {
   const kind=space.includes('Pots')?'Container':space.includes('Rows')?'In-ground bed':space.includes('Indoor')?'Indoor tray':'Raised bed';
-  return Array.from({length:Math.min(30,Math.max(0,Math.floor(count)))},(_,i)=>({id:`plot-${i+1}`,name:`${kind} ${i+1}`,kind,length:space.includes('Pots')?1:length,width:space.includes('Pots')?1:width,zones:[slots[i] || '', '', '', '']}));
+  return Array.from({length:Math.min(30,Math.max(0,Math.floor(count)))},(_,i)=>({id:`plot-${i+1}`,name:`${kind} ${i+1}`,kind,length:space.includes('Pots')?1:length,width:space.includes('Pots')?1:width,...(kind==='Container'?{rows:1,columns:1,zones:[slots[i]||'']}:{zones:[slots[i] || '', '', '', '']})}));
 }
 export function validPlot(plot:Plot) {
   const {rows,columns}=gridSize(plot);

@@ -14,3 +14,10 @@ Strong match for the farmer example: [How I Farm with Claude](https://www.reddit
 ## Verification and remaining boundaries
 
 35 tests and production build pass. Live guest walkthrough verified two raised beds, crop-zone selection, plot-associated journal entry, and real Austin forecast. A forecast-high unit conversion mismatch found in that walkthrough was corrected. Signed-in save/reload and downloaded-file contents still need end-to-end browser checks. Forecast API access/licensing should be reviewed for commercial scaling. No sensor connector, automatic scheduling, frost-calendar calculation, image diagnosis or background AI agent is implemented.
+
+## January 1, 2027 consumer QA and next gate
+A synthetic Los Angeles container plan verified that two pots and three selected crops leave a clear unplaced-crop warning, but the old setup summary incorrectly described 8 × 4-foot containers and the map appeared below sharing controls. Corrected new container defaults to a single 1 × 1-foot growing position, moved the map before share/preview, and added direct planting-calendar access. Existing plot grids are not migrated or reset.
+
+Added approximate outdoor seed/transplant windows for six vegetable crops in four California growing regions, from the [UC Master Gardener planting guide](https://www.ucanr.edu/program/uc-master-gardener-program/time-planting). Explicitly identified common California cities get a region suggestion that gardeners can change; no individual USDA zone or frost date is guessed. The regional guide is preserved in printable/shared outcomes. Qualified weather city searches now honor state/country instead of presenting unrelated matches.
+
+Open-Meteo's [free API terms](https://open-meteo.com/en/terms) restrict commercial use. The existing free Garden preview currently uses it; before paid Garden access or broad commercial marketing, switch runtime U.S. forecast/geolocation to appropriately licensed sources (NWS, offline city catalog, verified postal-code lookup) or secure approved commercial terms, keeping missing forecasts honest. No paid weather provider or expense is enabled by this change.

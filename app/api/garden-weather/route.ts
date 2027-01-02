@@ -1,3 +1,4 @@
+import { qualifiedWeatherCandidates } from "../../rally/garden/weather-location.ts";
 export const dynamic = "force-dynamic";
 
 type GeoResult = { id:number; name: string; admin1?: string; country?: string; latitude: number; longitude: number; timezone?: string };
@@ -10,7 +11,7 @@ export async function GET(request: Request) {
   const geoResponse = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location.split(',')[0].trim())}&count=10&language=en&format=json`,{signal:AbortSignal.timeout(8000)});
   if (!geoResponse.ok) return Response.json({ error: "Location lookup is unavailable right now." }, { status: 502 });
   const geoData = await geoResponse.json() as { results?: GeoResult[] };
-  const candidates=geoData.results || [];
+  const candidates=qualifiedWeatherCandidates(location,geoData.results || []);
   const selected=new URL(request.url).searchParams.get('place');
   if(!selected && candidates.length>1) return Response.json({choices:candidates.map(p=>({id:p.id,name:p.name,region:p.admin1,country:p.country}))},{headers:{'Cache-Control':'public, max-age=300'}});
   const place = selected ? candidates.find(p=>String(p.id)===selected) : candidates[0];

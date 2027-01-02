@@ -1,4 +1,5 @@
-export type GrowingProfile={zone:string;lastFrost:string;firstFrost:string;source:string};
+import type {CaliforniaRegion} from "./regional-calendar.ts";
+export type GrowingProfile={zone:string;lastFrost:string;firstFrost:string;source:string;californiaRegion?:CaliforniaRegion|"none"};
 export const emptyProfile:GrowingProfile={zone:'',lastFrost:'',firstFrost:'',source:''};
 export type CropGuide={name:string;season:'warm'|'cool';method:string;indoors?:number[];depth:string;spacing:string;care:string;condition:string;source:string};
 const base='https://extension.umn.edu/vegetables/';
