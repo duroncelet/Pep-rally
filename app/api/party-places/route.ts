@@ -1,16 +1,20 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "../../../db";
-import { cacheLifetimeMs, discoveryLimit, discoveryPoint, keyForPoint, normalizeMapPlaces, osmAttributionUrl, placeQuery, type MappedPlace } from "../../rally/bachelorette/place-discovery";
+import { cacheLifetimeMs, discoveryLimit, discoveryMinuteLimit, mapDiscoveryEnabled, discoveryPoint, keyForPoint, normalizeMapPlaces, osmAttributionUrl, placeQuery, type MappedPlace } from "../../rally/bachelorette/place-discovery";
 
 export const dynamic = "force-dynamic";
 const response = (body:object,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
 const fallback = "Map lookup isn’t available right now. The local picks and booking links still work.";
 
+export async function GET(request:Request) {
+  return response({enabled:mapDiscoveryEnabled(new URL(request.url),process.env.PEP_RALLY_PLACES_MODE)});
+}
+
 export async function POST(request:Request) {
   const url=new URL(request.url);
   if (request.headers.get("origin") !== url.origin || !request.headers.get("content-type")?.startsWith("application/json")) return response({error:"Open place discovery from Pep Rally."},403);
-  // Public Overpass is for this bounded private beta only, not a production SLA.
-  if(process.env.PEP_RALLY_PLACES_MODE!=="preview" || url.hostname!=="pep-rally-staging.pep-rally-kelly.workers.dev") return response({error:"Map discovery is only available in the private preview."},503);
+  // No public feature unless explicitly enabled after staging validation.
+  if(!mapDiscoveryEnabled(url,process.env.PEP_RALLY_PLACES_MODE)) return response({error:"Map discovery is not enabled on this site."},503);
   try {
     const declaredLength=Number(request.headers.get("content-length")||0);
     if (declaredLength>500) return response({error:"Choose a destination."},413);
@@ -33,14 +37,19 @@ export async function POST(request:Request) {
     const read=await db.get<{results:string}>(sql`SELECT results FROM pep_place_cache WHERE query_key=${key} AND fetched_at>${now-cacheLifetimeMs}`);
     if(read)return response({places:JSON.parse(read.results) as MappedPlace[],source:osmAttributionUrl});
     const day=new Date(now).toISOString().slice(0,10);
+    // Bound both per-minute bursts and daily use across Worker isolates.
+    const minute=new Date(now).toISOString().slice(0,16);
+    const slot=await db.get<{day:string}>(sql`INSERT INTO pep_place_quota(day,requests) VALUES(${minute},1)
+      ON CONFLICT(day) DO UPDATE SET requests=requests+1 WHERE requests<${discoveryMinuteLimit} RETURNING day`);
+    if(!slot)return response({error:"Map lookup is busy. Wait a minute or use the direct search links."},429);
     // Atomic across Worker isolates, including concurrent cache misses.
     const consumed=await db.get<{day:string}>(sql`INSERT INTO pep_place_quota(day,requests) VALUES(${day},1)
       ON CONFLICT(day) DO UPDATE SET requests=requests+1 WHERE requests<${discoveryLimit} RETURNING day`);
-    if(!consumed)return response({error:"The preview’s map lookup limit has been reached today. You can still open the booking links."},429);
+    if(!consumed)return response({error:"Today’s map lookup limit has been reached. You can still open the booking links."},429);
     const provider=new URL("https://overpass.private.coffee/api/interpreter");
-    provider.searchParams.set("data",placeQuery(point));
     const result=await fetch(provider,{
-      headers:{"Accept":"application/json","User-Agent":"Pep Rally private planning preview (https://peprally.fun/support)"},
+      method:"POST",body:new URLSearchParams({data:placeQuery(point)}),
+      headers:{"Accept":"application/json","Content-Type":"application/x-www-form-urlencoded","User-Agent":"Pep Rally local planning (https://peprally.fun/support)"},
       redirect:"error",signal:AbortSignal.timeout(10500)
     });
     if(!result.ok)return response({error:fallback},502);

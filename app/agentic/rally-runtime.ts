@@ -1,6 +1,6 @@
-import { customVibe, preferenceActivity } from "../rally/bachelorette/recommendations";
+import { customVibe, preferenceActivity } from "../rally/bachelorette/recommendations.ts";
 import { localizeItinerary } from "../rally/bachelorette/initial-plan.ts";
-import { destinationFor } from "../rally/bachelorette/destinations";
+import { destinationFor } from "../rally/bachelorette/destinations.ts";
 export type AskBlock = { id: string; type: "ask"; prompt: string; inputKind: "text" | "choice" | "number"; choices?: string[]; required?: boolean };
 export type GenerateBlock = { id: string; type: "generate"; instruction: string };
 export type ReviseBlock = { id: string; type: "revise"; instruction: string; maxRevisions: number; preserveUnchanged: boolean };
@@ -83,14 +83,14 @@ export function generateBacheloretteArtifact(answers: Record<string, string>): I
   };
   return localizeItinerary({
     title: isCustom ? `A weekend in ${city}` : `${vibe} weekend in ${city}`,
-    summary: `${dates} · ${headcount} people · $${budget.toLocaleString()} planning allowance per person, not a live price quote. ${destination ? `Research ${destination.activity.toLowerCase()}; keep ${destination.backup.toLowerCase()} as a backup.` : "Confirm local options before paying."}`,
+    summary: `${dates} · ${headcount} people · $${budget.toLocaleString()} per person to spend, before anyone books. ${destination ? `Start with ${destination.activity.toLowerCase()}, and keep ${destination.backup.toLowerCase()} as a backup.` : "Pick the places you like and check the final prices before booking."}`,
     totalPerPerson: budget,
     days: [
-      { label: "Day 1 · arrive gently", items: [{ time: "4:00 PM", title: "Check in + room plan", note: "Confirm access, groceries, sleeping arrangements, and the cancellation contact.", estimatedCost: lodging }, { time: "7:30 PM", title: "Welcome dinner", note: "Choose a flexible reservation close to the stay.", estimatedCost: Math.round(food * .35) }] },
-      { label: "Day 2 · the main day", items: [{ time: "10:30 AM", title: "Slow breakfast", note: "Keep the morning forgiving for different arrival energy.", estimatedCost: Math.round(food * .2) }, { time: "1:00 PM", title: isCustom ? customActivity.title : destination && !["Wellness & slow", "Crafty & cozy"].includes(vibe) ? destination.activity : signature[vibe] || signature["Poolside & playful"], note: destination ? `Backup: ${destination.backup}. Check availability and the all-in price before booking.` : "Shortlist one primary option and one weather-safe backup before booking.", estimatedCost: activities }, { time: "7:30 PM", title: isCustom && /\b(?:vegan|vegetarian|plant.based)\b/i.test(answers.vibeDetails || "") ? "Plant-based celebration dinner" : "Celebration dinner", note: "Verify dietary needs, deposit policy, gratuity, and transportation.", estimatedCost: food - Math.round(food * .35) - Math.round(food * .2) }] },
-      { label: "Day 3 · close the loop", items: [{ time: "10:30 AM", title: "Brunch + departures", note: `Leave about $${Math.max(0, buffer)} per person uncommitted for fees, rides, or changes.`, estimatedCost: 0 }] },
+      { label: "Day 1 · Arrive", items: [{ time: "4:00 PM", title: "Check in and get settled", note: "Get the keys, pick rooms and grab snacks for the house.", estimatedCost: lodging }, { time: "7:30 PM", title: "Welcome dinner", note: "Keep the first night easy. Find a dinner spot near where you're staying.", estimatedCost: Math.round(food * .35) }] },
+      { label: "Day 2 · Main event", items: [{ time: "10:30 AM", title: "Easy breakfast", note: "Give everyone time to sleep in or get ready.", estimatedCost: Math.round(food * .2) }, { time: "1:00 PM", title: isCustom ? customActivity.title : destination && !["Wellness & slow", "Crafty & cozy"].includes(vibe) ? destination.activity : signature[vibe] || signature["Poolside & playful"], note: destination ? `If plans change, try ${destination.backup}.` : "Pick one main activity and a backup in case it rains.", estimatedCost: activities }, { time: "7:30 PM", title: isCustom && /\b(?:vegan|vegetarian|plant.based)\b/i.test(answers.vibeDetails || "") ? "Plant-based celebration dinner" : "Celebration dinner", note: "Ask about dietary needs, the deposit and how you'll get home.", estimatedCost: food - Math.round(food * .35) - Math.round(food * .2) }] },
+      { label: "Day 3 · Head home", items: [{ time: "10:30 AM", title: "Brunch and head home", note: `Keep about $${Math.max(0, buffer)} per person for rides, fees and anything unexpected.`, estimatedCost: 0 }] },
     ],
-    bookingList: ["Stay with flexible cancellation", "Saturday activity plus backup", "Celebration dinner", "Safe late-night transportation", "Dietary and accessibility confirmations"],
+    bookingList: ["Stay with flexible cancellation", "One main activity and a backup", "Celebration dinner", "Rides home after dinner or a night out", "Any dietary or accessibility needs"],
   },answers);
 }
 

@@ -7,7 +7,7 @@ const city="Palm Springs, California, United States";
 test("same city, same month, different dates: festival warning changes but normals do not",()=>{
  const calm=featuredWeekend(city,"2027-04-05","2027-04-08",5,"classy chic","Other",200);
  const busy=featuredWeekend(city,"2027-04-16","2027-04-18",5,"classy chic","Other",200);
- assert.match(calm.target,/\$200 per night/); assert.doesNotMatch(calm.target,/festival/);
+ assert.match(calm.target,/\$200 a night/); assert.doesNotMatch(calm.target,/festival/);
  assert.match(busy.target,/major desert festival/);
  assert.deepEqual(tripNormals(city,"2027-04-05","2027-04-08"),tripNormals(city,"2027-04-16","2027-04-18"));
  assert.ok(busy.picks.some(p=>p.title.includes("Saguaro")));

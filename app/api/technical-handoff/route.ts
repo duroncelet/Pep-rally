@@ -12,7 +12,7 @@ Pep Rally is a two-sided marketplace for focused, working mini-apps. A customer 
 - Private Cloudflare R2 storage for creator uploads
 - Clerk for Pep Rally-owned email and Google accounts
 - Stripe Checkout in test mode, with verified webhook fulfillment
-- Open-Meteo for weather and geocoding without an API key
+- National Weather Service forecasts for U.S. locations, offline GeoNames city lookup, and U.S. Census ZIP-area lookup
 
 The original ChatGPT-hosted prototype remains available as a fallback during migration, but production identity and data belong to Pep Rally's own services.
 

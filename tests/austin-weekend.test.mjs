@@ -9,7 +9,7 @@ test("Austin December is 64/43 historical; Minnesota never inherits Texas weathe
 });
 test("Austin holiday plan names stops and hands off dates, group size and neighborhood",()=>{
   const plan=austinWeekend(city,"2026-12-12","2026-12-25",5,"","",200);
-  assert.match(plan.target,/\$200 per night.*aren’t verified/);
+  assert.match(plan.target,/\$200 a night.*availability before booking/);
   assert.ok(plan.picks.some(p=>p.title.includes("Trail of Lights")&&p.explanation.includes("Dec 10–23")));
   assert.ok(plan.picks.some(p=>p.url.startsWith("https://www.ihg.com/")));
   assert.ok(plan.picks.some(p=>p.title.includes("Pedernales")));

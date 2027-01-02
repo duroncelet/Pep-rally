@@ -47,7 +47,7 @@ export async function GET(request: Request) {
       return data._embedded?.events || [];
     }));
     const seen = new Set<string>();
-    const events = results.flat().map(toEvent).filter((e): e is NonNullable<typeof e> => Boolean(e) && !seen.has(e.id) && (seen.add(e.id), true))
+    const events = results.flat().map(toEvent).filter((e): e is NonNullable<typeof e> => e !== null && !seen.has(e.id) && (seen.add(e.id), true))
       .sort((a, b) => `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`)).slice(0, 20);
     return Response.json({ events, checked: new Date().toISOString() }, { headers: { "Cache-Control": "public, max-age=300" } });
   } catch { return Response.json({ error: "Ticketmaster could not return listings right now. Use the provider search below." }, { status: 502 }); }

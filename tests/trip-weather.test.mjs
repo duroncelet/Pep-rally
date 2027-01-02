@@ -43,3 +43,42 @@ test("a new U.S. city with selected coordinates uses nearby official station nor
  assert.equal(tripNormals(city,"2027-02-31","2027-03-01",place).length,0);
  assert.equal(tripNormals("Paris, France","2027-07-16","2027-07-18",{...place,label:"Paris, France",country:"France"}).length,0);
 });
+
+test("international destinations use attributed regional daily averages without confusing similarly named cities",()=>{
+ const city="Paris, Île-de-France, France";
+ const place={label:city,name:"Paris",country:"France",latitude:48.8566,longitude:2.3522};
+ const [normal]=tripNormals(city,"2027-01-08","2027-01-10",place);
+ assert.equal(normal.month,"January");
+ assert.ok(normal.high>=38&&normal.high<=48);
+ assert.ok(normal.low>=28&&normal.low<=39);
+ assert.equal(normal.regional,true);
+ assert.match(normal.dataset,/NASA POWER\/MERRA-2/);
+ assert.match(normal.source,/temporal\/daily\/point/);
+ assert.equal(tripNormals("Paris, Texas, United States","2027-01-08","2027-01-10").length,0);
+ assert.equal(tripNormals("Paris","2027-01-08","2027-01-10").length,0);
+ assert.equal(tripNormals(city,"2027-01-08","2027-01-10",{...place,latitude:38.58,longitude:-121.49}).length,0);
+ const [cancun]=tripNormals("Cancun, Mexico","2027-04-08","2027-04-12");
+ assert.ok(cancun.high>75&&cancun.high<95);
+ assert.ok(cancun.low>60&&cancun.low<cancun.high);
+ assert.deepEqual(tripNormals("Paris, France","2027-01-31","2027-03-03").map(n=>n.month),["January","February","March"]);
+});
+
+test("international lookup is a bounded, fully offline monthly catalog",async()=>{
+ const {default:data}=await import("../app/rally/bachelorette/international-climate.json",{with:{type:"json"}});
+ assert.equal(data.length,12);
+ for(const city of data) {
+   assert.equal(city.period,"1991–2020");
+   assert.equal(city.values.length,12);
+   assert.ok(city.values.every(([high,low])=>low<=high&&low>-90&&high<150));
+   assert.equal(new URL(city.source).hostname,"power.larc.nasa.gov");
+ }
+});
+
+test("unselected city forecast resolves from the offline catalog without external geocoding",async()=>{
+ const original=globalThis.fetch;const urls=[];
+ try {
+  globalThis.fetch=async url=>{urls.push(String(url));return Response.json(urls.length===1?{properties:{forecast:"https://api.weather.gov/gridpoints/LOX/155,45/forecast"}}:{properties:{updateTime:"2027-01-01T10:00:00Z",periods:[]}});};
+  const response=await GET(new Request("https://peprally.fun/api/party-weather?city=Los%20Angeles%2C%20California"));
+  assert.equal(response.status,200);assert.equal(urls.length,2);assert.ok(urls.every(u=>u.startsWith("https://api.weather.gov/")));
+ } finally{globalThis.fetch=original;}
+});
