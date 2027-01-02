@@ -30,14 +30,14 @@ export default function TripWeather({city,start,end,place}:{city:string;start:st
   const periods=forecastForTrip(current?.periods||[],start,end,today);
   const last=periods.at(-1)?.date;
   return <section className="rally-content" aria-label="Trip weather"><article className="trip-card">
-    <small>{periods.length ? "NATIONAL WEATHER SERVICE FORECAST" : "WEATHER PLANNING"}</small>
-    <h2>Weather for the weekend</h2>
+    <small>{periods.length ? "NATIONAL WEATHER SERVICE FORECAST" : "WHAT TO PACK"}</small>
+    <h2>{periods.length?"Weather for your trip":"What the weather is usually like"}</h2>
     {periods.length>0 ? <>
       {last && last < end && <p>Forecast coverage ends {last}. Check back for the rest of the trip.</p>}
       <div className="forecast-grid">{periods.map((p,i)=><article key={p.date+p.name+i}><b>{p.name} · {p.date}</b><strong>{p.temperature}°{p.unit}</strong><p>{p.forecast}</p><small>{p.rain!==null ? `Rain chance ${p.rain}%` : ""}</small></article>)}</div>
     </> : <>
-      {regionalOnly ? <p>Live local forecasts are not connected for this destination. Check the local official weather forecast during the week before departure.</p> : near&&!current ? <p role="status">Checking for a forecast for your dates…</p> : near ? <p>{current?.error ? "The forecast isn’t available right now." : "A forecast for these dates isn’t available yet."}</p> : <p>Too early for a day-by-day forecast. Reopen your plan during the week before departure.</p>}
-      {normals.length ? <><p><b>Historical averages, not a forecast.</b> {normals[0].dataset}.</p>{normals.map(n=><div key={n.month}><p><b>{n.month}: {n.high}°F typical high · {n.low}°F typical low.</b></p><p>{n.tip}</p>{n.regional&&<small>Rough regional guidance from NASA Langley Research Center POWER (MERRA-2), not a local weather station. Coastal areas, cities and elevations may differ considerably.</small>}{n.station&&<small>Nearest available station: {n.station} (about {n.miles} mi away). Local conditions and elevations vary.</small>}</div>)}<a href={normals[0].source} target="_blank" rel="noreferrer">See source data ↗</a></> : <p>No verified seasonal averages are shown for this city. Leave room for layers and a backup until the forecast is available.</p>}
+      {regionalOnly ? <p>Check the local forecast the week you leave; these are historical averages.</p> : near&&!current ? <p role="status">Checking for a forecast for your dates…</p> : near ? <p>{current?.error ? "The forecast isn’t available right now." : "A forecast for these dates isn’t available yet."}</p> : <p>It's too early to know the exact weather. Here's what the season is usually like.</p>}
+      {normals.length ? <><p><b>Historical averages, not a forecast.</b> {normals[0].dataset}.</p>{normals.map(n=><div key={n.month}><p><b>{n.month}: {n.high}°F typical high · {n.low}°F typical low.</b></p><p>{n.tip}</p>{n.regional&&<small>Regional estimates from NASA POWER (MERRA-2). Weather can vary at the coast or in the mountains.</small>}{n.station&&<small>Nearest available station: {n.station} (about {n.miles} mi away). Local conditions and elevations vary.</small>}</div>)}<a href={normals[0].source} target="_blank" rel="noreferrer">See source data ↗</a></> : <p>We don't have reliable seasonal numbers for this spot yet. Check the forecast closer to your trip and keep a backup plan.</p>}
     </>}
   </article></section>;
 }

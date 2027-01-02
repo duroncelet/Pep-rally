@@ -119,7 +119,7 @@ test("ships a usable sign-in product and downloadable outcomes", async () => {
   const bachHeader = bachelorette.match(/<header[\s\S]*?<\/header>/)?.[0] || "";
   assert.equal((bachHeader.match(/Sign in to/g) || []).length, 1);
   assert.doesNotMatch(bachHeader, /onClick=\{download/);
-  assert.match(bachHeader, /The people, plans and split bills/);
+  assert.match(bachHeader, /Your itinerary, your people, and who owes what/);
   assert.match(helper, /URL\.createObjectURL/);
   for (const tool of ["ChatGPT", "Claude", "Gemini", "Codex", "Cursor", "Replit Agent"]) assert.match(customization, new RegExp(tool));
   assert.match(customization, /Pep Rally source ZIP/);

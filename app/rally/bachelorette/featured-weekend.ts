@@ -21,12 +21,12 @@ export function featuredWeekend(city:string,start:string,end:string,count:number
     rental.searchParams.set("query",pack.neighborhood+", "+pack.region);
     rental.searchParams.set("adults",String(group));
     if(/^\d{4}-\d{2}-\d{2}$/.test(start)&&/^\d{4}-\d{2}-\d{2}$/.test(end)&&end>start){rental.searchParams.set("checkin",start);rental.searchParams.set("checkout",end);}
-    const budget=nightly>0&&Number.isFinite(nightly)?"Your target: $"+Math.round(nightly).toLocaleString("en-US")+" per night for the group. ":"";
+    const budget=nightly>0&&Number.isFinite(nightly)?"Aim for $"+Math.round(nightly).toLocaleString("en-US")+" a night for the whole group. ":"";
     const event=tripEventNotices(city,start,end)[0];
-    const target=budget+(event?"Check lodging before committing: "+event.title.replace("Your trip overlaps ","")+". ":"Compare all-in room or rental totals. ")+"Prices and availability aren’t verified.";
+    const target=budget+(event?"Start with rooms: "+event.title.replace("Your trip overlaps ","")+" is happening then. ":"Check the full price, including fees. ")+"Check current prices and availability before booking.";
     const {dinner,activities}=packPicks(pack,start,end,notes,vibe);
-    const stay:Pick=group<=8?pack.stay:{phase:"Home base",title:"Whole-group rental near "+pack.neighborhood,explanation:"Compare real beds, permitted occupancy, house rules, travel time and the full total.",action:"Search rentals for your dates",url:rental.href,kind:"stay"};
-    return {target,picks:[stay,dinner,...activities],alternatives:[{label:"Compare group rentals on Airbnb",url:rental.href},{label:"Explore local ideas from the destination guide",url:pack.guide}]};
+    const stay:Pick=group<=8?pack.stay:{phase:"Home base",title:"Whole-group rental near "+pack.neighborhood,explanation:"Look for enough actual beds for everyone, and check the house rules and distance from your plans.",action:"Search rentals for your dates",url:rental.href,kind:"stay"};
+    return {target,picks:[stay,dinner,...activities],alternatives:[{label:"Compare group rentals on Airbnb",url:rental.href},{label:"See more local favorites",url:pack.guide}]};
   }
 
   const palm=localCity(city,"palm springs","ca","california");
@@ -41,8 +41,8 @@ export function featuredWeekend(city:string,start:string,end:string,count:number
   const airbnb=get("stay").find(p=>p.url.startsWith("https://www.airbnb.com/"))!;
   const budget=Number.isFinite(nightly)&&nightly>0?Math.round(nightly):null;
   const event=tripEventNotices(city,start,end)[0];
-  const target=(budget?"Your target: $"+budget.toLocaleString("en-US")+" per night for the group. ":"")+
-    (event?"Price the stay before committing to anything else; your dates overlap "+(palm?"a major desert festival":"Derby Week")+". ":"Compare the all-in lodging total for the group. ")+"Prices and availability aren’t verified.";
+  const target=(budget?"Aim for $"+budget.toLocaleString("en-US")+" a night for the whole group. ":"")+
+    (event?"Start with a place to stay. Your dates overlap "+(palm?"a major desert festival":"Derby Week")+". ":"Check the full price for the group, including fees. ")+"Check current prices and availability before booking.";
   const vegan=/\b(?:vegan|vegetarian|plant.based)\b/i.test(notes);
   const indoor=/\b(?:no|skip|avoid|without)\s+(?:outdoor\w*|hiking|hikes|walking|trails?)\b|\bindoors? only\b/i.test(notes);
   const noCar=/\b(?:no|without|skip)\s+(?:(?:a|the)\s+)?(?:car|driving|rental car)\b/i.test(notes);
@@ -53,13 +53,13 @@ export function featuredWeekend(city:string,start:string,end:string,count:number
   const activity=firstNamed("activity")!;
   const picks:Pick[]=[group>8?{
     phase:"Home base",title:"A whole-group rental in "+(palm?"Palm Springs":louisville?"Louisville":city.split(",")[0]),
-    explanation:"Compare actual beds, group occupancy, host rules and the final total before paying.",
+    explanation:"Look for enough beds and check whether the host allows your group size.",
     action:"Search rentals for your group",url:airbnb.url,kind:"stay"
-  }:{phase:"Home base",title:stay.title,explanation:stay.note+" Check how many rooms your group needs.",action:"Check rooms directly",url:stay.url,kind:"stay"}];
+  }:{phase:"Home base",title:stay.title,explanation:stay.note+" See how many rooms your group would need.",action:"Check rooms directly",url:stay.url,kind:"stay"}];
   if(palm) {
-    if(!vegan && dinner) picks.push({phase:"Dress-up dinner",title:dinner.title,explanation:"A stylish dinner in the city; check menus, group seating and reservation terms.",action:"See menu and reserve",url:dinner.url,kind:"food"});
+    if(!vegan && dinner) picks.push({phase:"Dress-up dinner",title:dinner.title,explanation:"A fun excuse to dress up. Ask about a table for the whole group.",action:"See menu and reserve",url:dinner.url,kind:"food"});
     else { const plant=get("food")[0]; if(plant) picks.push({phase:"Dinner",title:plant.title,explanation:plant.note,action:"Compare local options",url:plant.url,kind:"food"}); }
-    const museum:Pick={phase:"Art & design",title:"Palm Springs Art Museum",explanation:"An indoor art or architecture visit. Check the museum’s opening days, especially for a Tuesday or Wednesday trip.",action:"Plan a museum visit",url:"https://www.psmuseum.org/visit",kind:"activity"};
+    const museum:Pick={phase:"Art & design",title:"Palm Springs Art Museum",explanation:"A lovely afternoon indoors with art and architecture. Check opening days if you’re there midweek.",action:"Plan a museum visit",url:"https://www.psmuseum.org/visit",kind:"activity"};
     const tram:Pick={phase:"Mountain escape",title:"Palm Springs Aerial Tramway",explanation:"The mountain station is typically 30–40°F cooler than the desert floor. Bring a warm layer and check conditions and tickets.",action:"Check tram tickets and weather",url:"https://pstramway.com/",kind:"activity"};
     if(arts||indoor) picks.push(museum);
     if(!indoor&&!noCar) picks.push(tram);
@@ -79,7 +79,7 @@ export function featuredWeekend(city:string,start:string,end:string,count:number
   }
   const night=firstNamed("nightlife");
   if(night&&!sober) picks.push({phase:"After dinner",title:night.title,explanation:night.note,action:"Check hours and seating",url:night.url,kind:"nightlife"});
-  const alternatives=[{label:"Compare your group’s Airbnb search",url:airbnb.url}];
+  const alternatives=[{label:"Find a house on Airbnb",url:airbnb.url}];
   const expedia=get("stay").find(p=>p.url.startsWith("https://www.expedia.com/"));
   if(expedia) alternatives.push({label:"Compare hotels on Expedia",url:expedia.url});
   // The curated plans are ideas, not an automatically booked schedule.

@@ -9,6 +9,10 @@ export function tripBasis(input: TripBasis) {
   return JSON.stringify([input.city.trim().toLowerCase(), input.startDate, input.endDate, input.vibe, (input.brideTraits || "").trim(), (input.mustAvoid || "").trim(), input.perPerson, input.count]);
 }
 
+export function lodgingNights(start:string,end:string):number|null {
+  return validTripDates(start,end)?Math.max(1,Math.round((Date.parse(end)-Date.parse(start))/86400000)):null;
+}
+
 export function itineraryEvents(artifact: ItineraryArtifact, start: string, end: string, owner:string, id:()=>string):RefreshEvent[] {
   const dayCount=Math.max(1,Math.min(32,1+Math.round((Date.parse(end)-Date.parse(start))/86400000)||1));
   const days=dayCount===1?[artifact.days[1]]:dayCount===2?[artifact.days[0],{...artifact.days[1],items:[...artifact.days[1].items,{time:"Time TBD",title:"Departures",note:"",estimatedCost:0,required:"optional" as const}]}]:[artifact.days[0],artifact.days[1],...Array.from({length:dayCount-3},()=>({label:"Open day",items:[{time:"Flexible",title:"Free time — add an activity if you like",note:"",estimatedCost:0,required:"optional" as const}]})),artifact.days[2]];
