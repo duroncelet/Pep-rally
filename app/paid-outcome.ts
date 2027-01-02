@@ -15,6 +15,8 @@ const record = (value: unknown): value is Record<string, unknown> => Boolean(val
 // Paid artifacts are rebuilt from buyer inputs on the server. A browser-supplied
 // document is never the source of a paid PDF or public share.
 export function paidOutcomeFromInput(slug: string, value: unknown): OutcomeDocument | null {
+  // The wedding preview has only local exports. It must never fall through to a generic paid document.
+  if (slug === "wedding-seating") return null;
   const concept = findConcept(slug);
   if (!concept || !concept.priceCents || !record(value)) return null;
   try {

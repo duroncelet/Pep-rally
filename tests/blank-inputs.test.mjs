@@ -28,7 +28,8 @@ function renderedText(result) {
   return [result.headline, result.summary, ...result.sections.flatMap((section) => [section.intro ?? "", ...section.items])].join("\n");
 }
 
-for (const concept of rallyConcepts) {
+// Dedicated local seating logic has its own blank-plan test in wedding-seating.test.mjs.
+for (const concept of rallyConcepts.filter(c => c.slug !== 'wedding-seating')) {
   test(`blank preview for ${concept.slug} contains no filler`, () => {
     const result = createWorkingResult(concept, {});
     const text = renderedText(result);

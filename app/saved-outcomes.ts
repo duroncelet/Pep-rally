@@ -11,10 +11,12 @@ import { validateOutcomeDocument, type OutcomeDocument } from "./outcome-documen
 // Care Circle Coordinator, Flashcard Shop Studio). Once the delisting PR
 // merges, the exclusion below is redundant but harmless.
 const DELISTED_SLUGS = new Set(["nclex-study-sprint", "care-circle-coordinator", "flashcard-shop-studio"]);
+// The Wedding Seating preview exports private files locally; hosted outcomes are not supported.
+const LOCAL_ONLY_SLUGS = new Set(["wedding-seating"]);
 export const OUTCOME_RALLY_SLUGS: ReadonlySet<string> = new Set([
   "bachelorette-blueprint",
   "garden-planner",
-  ...rallyConcepts.map((concept) => concept.slug).filter((slug) => !DELISTED_SLUGS.has(slug)),
+  ...rallyConcepts.map((concept) => concept.slug).filter((slug) => !DELISTED_SLUGS.has(slug) && !LOCAL_ONLY_SLUGS.has(slug)),
 ]);
 
 const SLUG_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"; // no 0/O/1/l/I: links read aloud
