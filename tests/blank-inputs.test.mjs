@@ -28,7 +28,8 @@ function renderedText(result) {
   return [result.headline, result.summary, ...result.sections.flatMap((section) => [section.intro ?? "", ...section.items])].join("\n");
 }
 
-for (const concept of rallyConcepts) {
+// Study Sprint and Wedding Seating use dedicated validation and preview tests, not createWorkingResult.
+for (const concept of rallyConcepts.filter(c => !["study-sprint","wedding-seating"].includes(c.slug))) {
   test(`blank preview for ${concept.slug} contains no filler`, () => {
     const result = createWorkingResult(concept, {});
     const text = renderedText(result);

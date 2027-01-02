@@ -45,6 +45,7 @@ const samples = {
 
 const PACKET_MARKET = ['iep-meeting-organizer', 'roommate-move-out-splitter', 'etsy-profit-pricing-desk', 'clinical-rotation-pocket-prep', 'farmers-market-morning-board', 'home-project-bid-compare', 'festival-planner'];
 const SITE_MARKET = ['travel-proposal-studio', 'home-project-bid-compare', 'festival-planner'];
+const PORTABLE_GAMES = ['study-sprint','wedding-seating'];
 const ORIGINALS = ['bachelorette-blueprint', 'garden-planner'];
 const DELISTED = ['nclex-study-sprint', 'care-circle-coordinator', 'flashcard-shop-studio'];
 
@@ -228,8 +229,8 @@ test('free Rally pages call the same extracted builders that the PDF tests exerc
 
 test('the rendered-output matrix covers every live Rally and none of the delisted ones', () => {
   const live = new Set([...rallyConcepts.map((c) => c.slug), ...originals.map((o) => o.slug)].filter((slug) => !DELISTED.includes(slug)));
-  const covered = new Set([...PACKET_MARKET, ...SITE_MARKET, ...ORIGINALS]);
+  const covered = new Set([...PACKET_MARKET, ...SITE_MARKET, ...ORIGINALS, ...PORTABLE_GAMES]);
   assert.deepEqual([...covered].sort(), [...live].sort(), 'a live Rally has no rendered-output test, or the matrix lists one that does not exist');
   for (const slug of DELISTED) assert.equal(covered.has(slug), false, `${slug} is delisted and must not appear in the matrix`);
-  for (const slug of live) assert.ok(OUTCOME_RALLY_SLUGS.has(slug), `${slug} is not a saveable outcome Rally`);
+  for (const slug of live) assert.equal(OUTCOME_RALLY_SLUGS.has(slug), !PORTABLE_GAMES.includes(slug), `${slug} participates in the wrong outcome API`);
 });
