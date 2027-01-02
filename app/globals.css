@@ -4407,3 +4407,7 @@ footer > span {
 .public-outcome-sections .shared-weekend article>p{margin:0}
 .public-outcome-sections .shared-event-details{display:flex;gap:.4rem;flex-wrap:wrap}
 .public-outcome-sections .shared-event-details>span{font-size:.78rem;background:#eff5d9;padding:.2rem .6rem;border-radius:999px;color:#273e38}
+.garden-regional-guide{border:1.5px solid #53775c;background:#f2f8e9;border-radius:12px;padding:1rem;margin:1rem 0}
+.garden-regional-guide h3{margin:0 0 .6rem}.garden-regional-guide label{display:grid;gap:.3rem;max-width:26rem}.garden-regional-guide a{font-weight:650}
+.garden-plot-card .garden-plant-now{padding:.55rem .65rem;background:#e8f4dd;color:#1c5833;border-radius:7px}
+.garden-plot-card .garden-plant-later{padding:.55rem .65rem;background:#fff4dd;color:#704f20;border-radius:7px}

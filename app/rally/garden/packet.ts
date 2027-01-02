@@ -1,6 +1,7 @@
 import type { OutcomeDocument } from "../../outcome-document";
 import type { GrowingProfile } from "./planting";
 import type { Timings } from "./PlantingCalendar";
+import { californiaPlantingSource,regionalWindow,suggestedCaliforniaRegion } from "./regional-calendar.ts";
 import { gridSize, plotSummary, type Plot } from "./plots.ts";
 
 type GardenTask = { text: string; done: boolean; timing: string };
@@ -13,9 +14,12 @@ export type GardenPacketState = {
 
 export function buildGardenDocument(state: GardenPacketState): OutcomeDocument {
   const { location, sun, plots, weatherActions, tasks, growingProfile, timings } = state;
+  const region=growingProfile.californiaRegion==="none"?null:growingProfile.californiaRegion||suggestedCaliforniaRegion(location);
+  const regionalNotes=region?state.crops.flatMap(crop=>{const w=regionalWindow(region,crop);return w?[crop+": "+w.method.toLowerCase()+" "+w.label+"."]:[]}):[];
   return { title: "My garden", subtitle: `${location} · ${sun} · ${plots.length} plots`, sections: [
     { heading: "This week", paragraphs: [...weatherActions, ...tasks.filter((task) => !task.done).map((task) => `${task.text} — ${task.timing}`)] },
     ...plots.map((plot) => ({ heading: plot.name, paragraphs: [`${plot.kind} · ${plot.length} × ${plot.width} ft. Crop groups, not plant counts. Check variety spacing before planting.`], grid: { columns: gridSize(plot).columns, cells: plot.zones } })),
+    ...(regionalNotes.length?[{heading:"Local planting guide",paragraphs:[`Approximate UC planting windows for California's ${region}. Check your local weather and soil before planting.`,...regionalNotes, "Source: "+californiaPlantingSource]}]:[]),
     { heading: "My planting calendar", paragraphs: [`Zone: ${growingProfile.zone || "not confirmed"}. Last frost: ${growingProfile.lastFrost || "not confirmed"}. First frost: ${growingProfile.firstFrost || "not confirmed"}.`, `Source: ${growingProfile.source || "not recorded"}. These are gardener-recorded dates, not guarantees or an automatic local lookup.`, ...Object.entries(timings).map(([crop, timing]) => `${crop}: outdoor target ${timing.outdoor || "not set"}; planted ${timing.planted || "not recorded"}; packet harvest range ${timing.minDays || "?"}–${timing.maxDays || "?"} days.`)] },
   ] };
 }
