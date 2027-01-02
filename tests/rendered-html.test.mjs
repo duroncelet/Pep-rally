@@ -162,8 +162,9 @@ test("ships both executable Rally workspaces", async () => {
 
   for (const feature of ["BUDGET COMFORT CHECK", "Hotels", "Airbnb", "VRBO", "ORGANIZER NOTES", "MONEY", "PLACES + RESERVATIONS", "SHOPPING", "PACKING + SAFETY"]) assert.match(bachelorette, new RegExp(feature.replace(/[+]/g, "\\+")));
   for (const feature of ["Rows / in-ground", "Raised beds", "Pots / containers", "LIVE WEATHER", "GardenJournal", "PlotEditor"]) assert.ok(garden.includes(feature));
-  assert.match(weather, /api\.open-meteo\.com/);
-  assert.match(weather, /geocoding-api\.open-meteo\.com/);
+  assert.match(weather, /api\.weather\.gov/);
+  assert.match(weather, /searchGeoCatalog/);
+  assert.doesNotMatch(weather, /open-meteo/);
   assert.match(gardenHub, /gardenPlans/);
   assert.match(schema, /gardenPlans/);
   assert.match(migration, /CREATE TABLE `garden_plans`/);

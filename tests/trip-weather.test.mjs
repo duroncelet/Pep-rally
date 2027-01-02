@@ -73,3 +73,12 @@ test("international lookup is a bounded, fully offline monthly catalog",async()=
    assert.equal(new URL(city.source).hostname,"power.larc.nasa.gov");
  }
 });
+
+test("unselected city forecast resolves from the offline catalog without external geocoding",async()=>{
+ const original=globalThis.fetch;const urls=[];
+ try {
+  globalThis.fetch=async url=>{urls.push(String(url));return Response.json(urls.length===1?{properties:{forecast:"https://api.weather.gov/gridpoints/LOX/155,45/forecast"}}:{properties:{updateTime:"2027-01-01T10:00:00Z",periods:[]}});};
+  const response=await GET(new Request("https://peprally.fun/api/party-weather?city=Los%20Angeles%2C%20California"));
+  assert.equal(response.status,200);assert.equal(urls.length,2);assert.ok(urls.every(u=>u.startsWith("https://api.weather.gov/")));
+ } finally{globalThis.fetch=original;}
+});

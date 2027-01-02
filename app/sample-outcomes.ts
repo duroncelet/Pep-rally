@@ -54,7 +54,7 @@ const gardenSample: OutcomeDocument = {
       "Lettuce: outdoor target 2027-04-15; planted 2027-04-12; packet harvest range 45–60 days.",
     ] },
     { heading: "Care board", paragraphs: ["To do: Water the seedlings - This week", "To do: Thin the lettuce - This week", "Done: Mulch Bed 1 - Last week"] },
-    { heading: "Forecast note", paragraphs: ["Sample weather guidance for Portland. This is an illustration, not a current forecast. The live planner checks Open-Meteo.", "Forecasts change; refresh in the live garden before making a weather-dependent decision."] },
+    { heading: "Forecast note", paragraphs: ["Sample weather guidance for Portland. This is an illustration, not a current forecast. The live United States planner checks the National Weather Service.", "Forecasts change; refresh in the live garden before making a weather-dependent decision."] },
   ],
 };
 
