@@ -1,3 +1,4 @@
+import {searchGeoCatalog} from "../../rally/bachelorette/geo-catalog.ts";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
@@ -9,24 +10,23 @@ export async function GET(request: Request) {
     const lat = params.get("lat"), lon = params.get("lon");
     if ((lat !== null || lon !== null) && (!lat?.trim() || !lon?.trim() || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lon)) || Math.abs(Number(lat)) > 90 || Math.abs(Number(lon)) > 180)) return Response.json({error:"Choose a valid destination."},{status:400});
     const [name,region,country] = city.split(",").map(x=>x.trim());
-    const normalizeRegion=(s:string)=>s.trim().toLowerCase();
-    const regionNames: Record<string,string> = {ca:"california",tn:"tennessee",ky:"kentucky",la:"louisiana",ny:"new york",tx:"texas",il:"illinois",nv:"nevada",fl:"florida",az:"arizona",co:"colorado",or:"oregon",wa:"washington",nc:"north carolina",ga:"georgia",mn:"minnesota",in:"indiana",oh:"ohio",sc:"south carolina",ma:"massachusetts",nj:"new jersey",ut:"utah",pa:"pennsylvania",mi:"michigan",wi:"wisconsin",va:"virginia",md:"maryland",mo:"missouri",nm:"new mexico"};
     type Place = {latitude:number;longitude:number;name:string;admin1?:string;country?:string};
     let place: Place | undefined;
     if (lat !== null && lon !== null) place={latitude:Number(lat),longitude:Number(lon),name,admin1:region,country};
     else {
-      const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=8&language=en&format=json`,{signal:AbortSignal.timeout(10000)});
-      if(!geo.ok)throw new Error("geocoding");
-      const {results=[]}=await geo.json() as {results?:Place[]};
-      const expanded=region ? (Object.hasOwn(regionNames,normalizeRegion(region)) ? regionNames[normalizeRegion(region)] : normalizeRegion(region)) : "";
-      place=results.find(x=>(!region || normalizeRegion(x.admin1||"")===expanded || (!country && normalizeRegion(x.country||"")===expanded)) && (!country || normalizeRegion(x.country||"")===normalizeRegion(country)));
+      const matches=searchGeoCatalog(city,10).filter(p=>p.id>0);
+      const exact=matches.filter(p=>p.name.toLowerCase()===name.toLowerCase());
+      const candidates=exact.length?exact:matches;
+      if(candidates.length>1)return Response.json({error:"Choose your city and state from the destination suggestions before checking the forecast."},{status:400});
+      const p=candidates[0];if(p)place={latitude:p.latitude,longitude:p.longitude,name:p.name,admin1:p.region,country:p.country};
     }
     if (!place) return Response.json({ error: `We could not find “${city}”. Try adding a state or country.` }, { status: 404 });
     const point = await fetch(`https://api.weather.gov/points/${place.latitude},${place.longitude}`, { headers, signal: AbortSignal.timeout(10000) });
     if (!point.ok) return Response.json({ error: "National Weather Service forecasts are only available for U.S. locations. Use the official forecast for this destination." }, { status: 422 });
     const location = await point.json() as { properties?: { forecast?: string } };
     const url = location.properties?.forecast;
-    if (!url || new URL(url).hostname !== "api.weather.gov") throw new Error("forecast URL");
+    if (!url)throw new Error("forecast URL");const target=new URL(url);
+    if(target.protocol!=="https:"||target.host!=="api.weather.gov"||target.username||target.password||!/^\/gridpoints\/[A-Z]{3}\/\d+,\d+\/forecast$/.test(target.pathname))throw new Error("forecast URL");
     const response = await fetch(url, { headers, signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error("forecast");
     const data = await response.json() as { properties: { updateTime: string; periods: Array<{ name: string; startTime: string; temperature: number; temperatureUnit: string; shortForecast: string; windSpeed: string; probabilityOfPrecipitation?: { value: number | null } }> } };

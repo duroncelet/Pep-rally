@@ -20,11 +20,13 @@ import { buildGardenDocument, buildGardenPacket, buildGardenDashboard } from "./
 type Weather = {
   fetchedAt?:string;
   place: { name: string; region?: string; country?: string };
-  current: { temperature_2m: number; apparent_temperature: number; precipitation: number; wind_speed_10m: number };
+  current: { temperature_2m: number|null; apparent_temperature: number|null; wind_speed_10m: number|null };
   currentUnits: Record<string, string>;
-  daily: { time: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_sum: number[]; precipitation_probability_max: number[]; wind_speed_10m_max: number[]; et0_fao_evapotranspiration: number[] };
+  daily: { time: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_sum: Array<number|null>; precipitation_probability_max: Array<number|null>; wind_speed_10m_max: Array<number|null> };
   source: string;
   sourceUrl: string;
+  locationSource?:string;
+  locationSourceUrl?:string;
 };
 
 const starterTasks: GardenTask[] = [
@@ -59,7 +61,7 @@ export default function GardenRally() {
   const [weatherPlace,setWeatherPlace]=useState('');
   const [fahrenheit,setFahrenheit]=useState(true);
   const temperature=(n:number)=>Math.round(fahrenheit?n*9/5+32:n);
-  const [weatherStatus, setWeatherStatus] = useState("Add your location to load a live 7-day forecast.");
+  const [weatherStatus, setWeatherStatus] = useState("Add a location to see a forecast for your U.S. garden.");
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [choices, setChoices] = useState<Record<number,string>>({});
@@ -67,7 +69,7 @@ export default function GardenRally() {
   useEffect(() => {
     weatherRequest.current.invalidate();
     setWeather(null); setWeatherChoices([]); setWeatherPlace('');
-    setWeatherStatus(location.trim().length >= 2 ? "Loading live weather…" : "Add your location to load a live 7-day forecast.");
+    setWeatherStatus(location.trim().length >= 2 ? "Loading live weather…" : "Add a location to see a forecast for your U.S. garden.");
     const timer = location.trim().length >= 2 ? setTimeout(() => { void loadWeather(''); }, 500) : undefined;
     return () => { clearTimeout(timer); weatherRequest.current.invalidate(); };
   }, [location]);
@@ -159,7 +161,7 @@ export default function GardenRally() {
 
   function downloadOutcome() {
     if(plots.some(p=>!validPlot(p))) { setError("Check your plot names and dimensions before downloading."); return; }
-    const forecastRows = weather ? weather.daily.time.map((day, index) => `| ${day} | ${Math.round(weather.daily.temperature_2m_min[index])}° | ${Math.round(weather.daily.temperature_2m_max[index])}° | ${weather.daily.precipitation_probability_max[index]}% |`).join("\n") : "| Load live weather in the Rally | — | — | — |";
+    const forecastRows = weather ? weather.daily.time.map((day, index) => `| ${day} | ${Math.round(weather.daily.temperature_2m_min[index])}° | ${Math.round(weather.daily.temperature_2m_max[index])}° | ${weather.daily.precipitation_probability_max[index]===null?"Unknown":weather.daily.precipitation_probability_max[index]+"%"} |`).join("\n") : "| Load live weather in the Rally | — | — | — |";
     const markdown = `# The Little Garden Planner\n\n> A practical starting plan made with Pep Rally. Confirm planting dates, soil safety, varieties, and pest guidance with a trusted local extension or nursery.\n\n## My garden\n\n- **Location:** ${markdownCell(location)}\n- **Setup:** ${markdownCell(space)}\n- **Size:** ${totalArea} sq ft of plot footprint\n- **Sun:** ${markdownCell(sun)}\n- **Watering:** ${markdownCell(watering)}\n- **Experience:** ${markdownCell(experience)}\n- **Goal:** ${markdownCell(goal)}\n\n## What to grow first\n\n${suggestedPlants.map((plant, index) => `${index + 1}. **${plant}** — ${plant === "Tomatoes" || plant === "Cucumbers" || plant === "Beans" ? "Use the sunniest edge and support it vertically." : plant === "Lettuce" ? "Use the cooler edge and sow a little at a time." : plant === "Herbs" ? "Keep close to the kitchen and harvest often." : "Group by watering needs and leave room to reach it."}`).join("\n")}\n\n## Layout\n\n${plots.map(plot => `### ${markdownCell(plot.name)}\n${plot.kind} · ${plot.length} × ${plot.width} ft\n${plot.zones.map((crop,i)=>`- Row ${Math.floor(i/gridSize(plot).columns)+1}, column ${i%gridSize(plot).columns+1}: ${markdownCell(crop || "Open")}`).join("\n")}`).join("\n\n")}\n\nNot placed yet: ${allocation.unassigned.join(", ") || "None"}. These are crop groups, not plant quantities; confirm spacing and container size for each variety.\n\n## This week's weather-aware actions\n\n${weatherActions.length ? weatherActions.map((action) => `- ${action}`).join("\n") : "- Load the live forecast in the Rally to add weather-aware actions."}\n\n| Date | Low (°C) | High (°C) | Rain chance |\n|---|---:|---:|---:|\n${forecastRows}\n\n## Care board\n\n${tasks.map((task) => `- [${task.done ? "x" : " "}] ${markdownCell(task.text)} — ${markdownCell(task.timing)}`).join("\n")}\n\n## Garden journal\n\n${journal.length ? journal.map((entry) => `- **${markdownCell(entry.date)} · ${markdownCell(entry.kind || "Observation")} · ${markdownCell(entry.plotName || "Whole garden")}:** ${markdownCell(entry.note)}`).join("\n") : "No notes yet. Record what you plant, change, harvest, and notice."}\n\n---\nCreated with Pep Rally · ${new Date().toLocaleDateString()}${weather ? ` · Weather: ${weather.source}` : ""}\n`;
     downloadMarkdown(`${safeFileName(location)}-garden-plan.md`, markdown+'\n'+plantingMarkdown(growingProfile)+'\n## My crop calendar\n\n'+Object.entries(timings).map(([crop,t])=>`- **${markdownCell(crop)}:** outdoor target ${t.outdoor || 'unset'}; planted ${t.planted || 'unset'}; packet days to harvest ${t.minDays || '?'}–${t.maxDays || '?'}.`).join('\n'));
   }
@@ -196,7 +198,7 @@ export default function GardenRally() {
     {tab === "setup" && <section className="rally-content">
       <div className="workspace-intro"><div><small>START WITH THE REAL SPACE</small><h2>What kind of space are you growing in?</h2><p>Choose your starting setup and crops. You can mix plot types and edit each plot on your garden map.</p></div><div className="workspace-stamp"><b>{experience}</b><span>{goal}</span></div></div>
       <div className="setup-grid">
-        <label>City or postal code<input placeholder="Your city, state or country" value={location} onChange={(e) => {setLocation(e.target.value);setGrowingProfile(emptyProfile);}} /></label>
+        <label>City or U.S. ZIP code<input placeholder="City, state or country, or ZIP code" value={location} onChange={(e) => {setLocation(e.target.value);setGrowingProfile(emptyProfile);}} /></label>
         <label>Growing setup<select value={space} onChange={(e) => setSpace(e.target.value)}><option>Rows / in-ground</option><option>Raised beds</option><option>Pots / containers</option><option>Indoor / windowsill</option></select></label>
         <button type="button" onClick={()=>setAdvanced(!advanced)}>{advanced ? "Hide growing details" : "Optional: dimensions, sunlight & care"}</button>
         {advanced && <>
@@ -230,10 +232,10 @@ export default function GardenRally() {
 
 
     {tab === "tasks" && <section className="rally-content garden-forecast">
-      <div className="workspace-intro"><div><small>LIVE WEATHER</small><h2>{weatherStatus}</h2><p>Check the matched city below. Forecasts guide your checks, not automatic watering or fertilizer doses.</p></div><button onClick={()=>loadWeather()}>Refresh forecast</button></div>
+      <div className="workspace-intro"><div><small>LIVE WEATHER</small><h2>{weatherStatus}</h2><p>Check the matched city below. Use the forecast to plan when to check the soil; it can’t measure how wet your garden is.</p></div><button onClick={()=>loadWeather()}>Refresh forecast</button></div>
       {weatherChoices.length>0 && <label>Which location?<select aria-label="Weather location" value="" onChange={e=>loadWeather(e.target.value)}><option value="" disabled>Choose your city</option>{weatherChoices.map(p=><option key={p.id} value={p.id}>{p.name}, {p.region}, {p.country}</option>)}</select></label>}
       {weather && <label>Temperature units<select value={fahrenheit?'F':'C'} onChange={e=>setFahrenheit(e.target.value==='F')}><option value="F">Fahrenheit (°F)</option><option value="C">Celsius (°C)</option></select></label>}
-      {weather ? <><div className="current-weather"><b>{temperature(weather.current.temperature_2m)}{fahrenheit?"°F":"°C"}</b><span>Feels like {temperature(weather.current.apparent_temperature)}{fahrenheit?"°F":"°C"}<br/>Wind {Math.round(weather.current.wind_speed_10m)} {weather.currentUnits.wind_speed_10m}</span></div><div className="forecast-row">{weather.daily.time.map((day, index) => <article key={day}><small>{new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: "short" })}</small><b>{temperature(weather.daily.temperature_2m_max[index])}°</b><span>{temperature(weather.daily.temperature_2m_min[index])}° low</span><i>{weather.daily.precipitation_probability_max[index]}% rain</i></article>)}</div><div className="weather-actions">{weatherActions.map((action) => <p key={action}>↗ {action}</p>)}</div><p>Forecast retrieved {weather.fetchedAt ? new Date(weather.fetchedAt).toLocaleString() : "this session"}. Rain is a forecast, not a soil measurement.</p><a className="source-link" href={weather.sourceUrl} target="_blank" rel="noreferrer">Weather data: {weather.source} ↗</a></> : <p>{weatherStatus}</p>}
+      {weather ? <>{weather.current.temperature_2m!==null&&<div className="current-weather"><b>{temperature(weather.current.temperature_2m)}{fahrenheit?"°F":"°C"}</b><span>Forecast now{weather.current.apparent_temperature!==null&&<> · Feels like {temperature(weather.current.apparent_temperature)}{fahrenheit?"°F":"°C"}</>}{weather.current.wind_speed_10m!==null&&<><br/>Wind {Math.round(weather.current.wind_speed_10m)} {weather.currentUnits.wind_speed_10m}</>}</span></div>}<p>Up to 7 days of forecast estimates. Today shows the remaining hours, not measured conditions.</p><div className="forecast-row">{weather.daily.time.map((day, index) => <article key={day}><small>{new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: "short" })}</small><b>{temperature(weather.daily.temperature_2m_max[index])}°</b><span>{temperature(weather.daily.temperature_2m_min[index])}° low</span><i>{weather.daily.precipitation_probability_max[index]===null?"Rain chance unavailable":weather.daily.precipitation_probability_max[index]+"% rain"}</i></article>)}</div><div className="weather-actions">{weatherActions.map((action) => <p key={action}>↗ {action}</p>)}</div><p>Forecast retrieved {weather.fetchedAt ? new Date(weather.fetchedAt).toLocaleString() : "this session"}. Rain is a forecast, not a soil measurement.</p><a className="source-link" href={weather.sourceUrl} target="_blank" rel="noreferrer">Weather data: {weather.source} ↗</a>{weather.locationSource&&weather.locationSourceUrl&&<p><a className="source-link" href={weather.locationSourceUrl} target="_blank" rel="noreferrer">Location: {weather.locationSource} ↗</a></p>}</> : <p>{weatherStatus}</p>}
     </section>}
 
     {tab === "tasks" && <section className="rally-content"><div className="rally-title"><div><small>CARE BOARD</small><h2>What needs doing this week?</h2></div><button onClick={() => setTasks([...tasks, { id: crypto.randomUUID(), text: "New garden task", done: false, timing: "This week" }])}>+ Add task</button></div><div className="task-list">{tasks.map((task, index) => <article className={task.done ? "done" : ""} key={task.id}><button className="check" onClick={() => setTasks(tasks.map((item, i) => i === index ? { ...item, done: !item.done } : item))}>{task.done ? "✓" : ""}</button><input value={task.text} onChange={(e) => setTasks(tasks.map((item, i) => i === index ? { ...item, text: e.target.value } : item))}/><input value={task.timing} onChange={(e) => setTasks(tasks.map((item, i) => i === index ? { ...item, timing: e.target.value } : item))}/><button onClick={() => setTasks(tasks.filter((item) => item.id !== task.id))}>×</button></article>)}</div></section>}
