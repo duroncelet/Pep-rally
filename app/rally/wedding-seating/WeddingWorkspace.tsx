@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  assignGuest, cateringCsv, emptyPlan, examplePlan, guestLookupHtml, guestSeats,
+  assignGuest, emptyPlan, examplePlan,
   MAX_GUESTS, MAX_PREFERENCES, MAX_TABLES, readPlan, removeGuest, removeTable, reviewSeating, suggestSeating,
   type Guest, type Preference, type SeatingPlan, type Table,
 } from "./seating";
@@ -12,12 +12,14 @@ function fileName(title:string,suffix:string) {
   const base=title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"wedding";
   return base+"-"+suffix;
 }
-function download(filename:string,body:string,mime:string) {
-  const url=URL.createObjectURL(new Blob([body],{type:mime}));
+function download(filename:string,body:Blob) {
+  const url=URL.createObjectURL(body);
   const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 const id=()=>crypto.randomUUID();
+const CHECKOUT_DRAFT="pep-rally-wedding-checkout";
+type ExportFormat="cards"|"csv"|"guest"|"backup";
 
 export default function WeddingWorkspace() {
   const [plan,setPlan]=useState<SeatingPlan>(emptyPlan);
@@ -31,6 +33,38 @@ export default function WeddingWorkspace() {
   const [status,setStatus]=useState("");
   const [error,setError]=useState("");
   const [query,setQuery]=useState("");
+  const [access,setAccess]=useState<"checking"|"preview"|"unlocked">("checking");
+  const [exporting,setExporting]=useState<ExportFormat|null>(null);
+  useEffect(()=>{
+    // Only a user who explicitly chooses purchase options can leave a temporary
+    // working draft in this tab. Remove it on restore, with a one-hour expiry.
+    try {
+      const raw=sessionStorage.getItem(CHECKOUT_DRAFT);sessionStorage.removeItem(CHECKOUT_DRAFT);
+      if(raw){const pending=JSON.parse(raw);if(typeof pending.expires==="number"&&Date.now()<pending.expires){setPlan(readPlan(pending.plan));setStatus("Your seating plan is back. Review it before downloading.");}}
+    }catch{/* Invalid or blocked temporary storage does not affect the preview. */}
+    fetch("/api/rally-access?slug=wedding-seating",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>setAccess(data?.unlocked?"unlocked":"preview")).catch(()=>setAccess("preview"));
+  },[]);
+  function purchaseOptions() {
+    if(plan.guests.length||plan.tables.length){
+      try {sessionStorage.setItem(CHECKOUT_DRAFT,JSON.stringify({plan,expires:Date.now()+3600000}));}
+      catch {setError("Your browser can't keep a temporary plan for checkout. This page is still open. Open the listing separately to avoid losing your work.");return;}
+    }
+    window.location.assign("/discover/wedding-seating");
+  }
+  async function exportFile(format:ExportFormat) {
+    if(exporting)return;
+    setExporting(format);setError("");setStatus("");
+    try {
+      const response=await fetch("/api/wedding-seating",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({format,plan})});
+      if(!response.ok){
+        if(response.status===401||response.status===403)setAccess("preview");
+        throw new Error((await response.json().catch(()=>null))?.error||"The file couldn't be downloaded. Try again.");
+      }
+      const suffix={cards:"place-cards.html",csv:"private-venue-list.csv",guest:"find-your-seat.html",backup:"private-working-file.json"}[format];
+      download(fileName(plan.title,suffix),await response.blob());
+      setStatus("Your file is ready. Keep private files somewhere safe.");
+    }catch(e){setError((e as Error).message);}finally{setExporting(null);}
+  }
   const upload=useRef<HTMLInputElement>(null);
   const result=useMemo(()=>reviewSeating(plan),[plan]);
   const byGuest=new Map(plan.guests.map(g=>[g.id,g]));
@@ -99,14 +133,14 @@ export default function WeddingWorkspace() {
     <div className="wedding-screen">
       <nav className="ws-nav"><a href="/" className="brand"><span className="brand-mark">P</span>Pep Rally</a><a href="/discover/wedding-seating">About this Rally</a><a href="/#marketplace">Explore Rallies</a></nav>
       <header className="ws-hero">
-        <div><span className="ws-tag">FREE WORKING PREVIEW · PLANNED $10 ONE-TIME</span><h1>Take the stress out of seating.</h1><p>Put everyone at a table, catch the awkward combinations, and give your venue and guests the lists they need.</p>
+        <div><span className="ws-tag">{access==="unlocked"?"PURCHASED · YOUR SEATING WORKSPACE":"FREE PREVIEW · $10 ONE-TIME FOR FILES"}</span><h1>Take the stress out of seating.</h1><p>Put everyone at a table, catch the awkward combinations, and give your venue and guests the lists they need.</p>
           <div className="ws-actions"><button className="ws-primary" onClick={()=>replace(examplePlan(),"Sample guests and tables loaded. Try suggesting a seating plan.")}>Try with sample guests</button><button onClick={()=>replace(emptyPlan(),"Started a blank wedding plan.")}>Start a blank plan</button></div>
-          <small>Paid access is not on sale. This preview runs in your browser, with no account, automatic upload or saved server copy. Your plan disappears on refresh unless you download a working file.</small>
+          <small>Try the planner without an account. Buy once to download your files when checkout is available. Your edits stay in this browser until you request a paid export. Refreshing loses unsaved work. Keep a temporary copy in this tab when going to checkout using See purchase options.</small>
         </div>
         <aside aria-label="What you'll make"><span className="ws-stamp">WS</span><h2>From guest list<br/>to place cards.</h2><ol><li>Enter guests and table sizes.</li><li>Note who should sit together or apart.</li><li>Review the suggested plan, print cards and share a guest list.</li></ol></aside>
       </header>
 
-      <section className="ws-plan-head" aria-label="Wedding details"><label>Wedding name<input value={plan.title} maxLength={120} onChange={e=>change({...plan,title:e.target.value})}/></label><div className="ws-actions"><button onClick={()=>download(fileName(plan.title,"private-working-file.json"),JSON.stringify(plan,null,2),"application/json")}>Download private working file</button><button onClick={()=>upload.current?.click()}>Open working file</button><input ref={upload} type="file" accept=".json,application/json" onChange={e=>void loadFile(e.target.files?.[0])} hidden aria-label="Open private working file"/></div><p>Keep the working file somewhere private: it includes names, meal notes and seating preferences.</p></section>
+      <section className="ws-plan-head" aria-label="Wedding details"><label>Wedding name<input value={plan.title} maxLength={120} onChange={e=>change({...plan,title:e.target.value})}/></label><div className="ws-actions"><button disabled={access!=="unlocked"||Boolean(exporting)} onClick={()=>void exportFile("backup")}>{exporting==="backup"?"Preparing…":"Download private working file"}</button><button onClick={()=>upload.current?.click()}>Open working file</button><input ref={upload} type="file" accept=".json,application/json" onChange={e=>void loadFile(e.target.files?.[0])} hidden aria-label="Open private working file"/></div><p>Keep the working file somewhere private: it includes names, meal notes and seating preferences. It is not uploaded or published until you request an export.</p></section>
 
       <section className="ws-stats" aria-label="Seating summary"><div><b>{plan.guests.length}</b>Guests</div><div><b>{plan.tables.length}</b>Tables</div><div><b>{result.seats}</b>Seats</div><div><b>{result.seated}</b>Seated</div><div className={result.unseated.length?"ws-alert-stat":""}><b>{result.unseated.length}</b>Unseated</div></section>
 
@@ -142,14 +176,15 @@ export default function WeddingWorkspace() {
         {result.unseated.length>0&&<div className="ws-unseated"><h3>Still needs a seat</h3><p>{result.unseated.map(g=>g.name||"Unnamed guest").join(", ")}</p></div>}
       </section>
 
-      <section className="ws-card ws-export"><span className="ws-step">04 · Ready for the big day</span><h2>Take your seating plan with you.</h2><p>Check table capacities, meal notes and how guests' names appear. Place cards and the guest-facing file unlock once everyone has a seat and all warnings are resolved.</p>
+      <section className="ws-card ws-export"><span className="ws-step">04 · Ready for the big day</span><h2>Take your seating plan with you.</h2><p>Check table capacities, meal notes and names first. Once everyone has a seat and the warnings are resolved, a one-time $10 purchase unlocks all four files.</p>
+        {access!=="unlocked"&&<aside className="ws-review"><h3>Keep the results for $10.</h3><p>Try your whole seating plan for free. Paid downloads require a verified purchase. If you choose purchase options, this tab keeps a temporary copy of your plan for up to one hour, including private meal notes. Checkout opens only when available.</p><button className="ws-primary" disabled={access==="checking"} onClick={purchaseOptions}>See purchase options</button></aside>}
         <div className="ws-export-grid">
-          <article><h3>Print place cards</h3><p>Flat cards with each guest's name and table. Print from your browser or save as PDF. Cut the cards along the borders.</p><button className="ws-primary" disabled={!finalize} onClick={()=>window.print()}>Print place cards</button></article>
-          <article><h3>Venue and catering CSV</h3><p>Guest names, table assignments and private dietary or meal notes. The venue can open it in a spreadsheet. Unseated guests are clearly marked.</p><button disabled={!plan.guests.length} onClick={()=>download(fileName(plan.title,"private-venue-list.csv"),cateringCsv(plan),"text/csv;charset=utf-8")}>Download private CSV</button></article>
-          <article><h3>Find your seat mini-app</h3><p>Download an offline HTML page guests can open in a browser to search for their name. Only names and table assignments are included, never meal notes or preferences. Send the file only to intended guests.</p><button className="ws-primary" disabled={!finalize} onClick={()=>download(fileName(plan.title,"find-your-seat.html"),guestLookupHtml(plan),"text/html;charset=utf-8")}>Download guest mini-app</button></article>
-        </div><small>Nothing is sent automatically. Check the venue's real table layout and confirm meal and allergy requirements directly with the caterer. This is a working local preview, not a live purchase or a hosted guest link.</small></section>
+          <article><h3>Print place cards</h3><p>Flat cards with each guest’s name and table, no meal notes. Open the downloaded HTML in a browser to print or save as PDF. Cut along the borders.</p><button className="ws-primary" disabled={!finalize||access!=="unlocked"||Boolean(exporting)} onClick={()=>void exportFile("cards")}>{exporting==="cards"?"Preparing…":"Download printable cards"}</button></article>
+          <article><h3>Venue and catering CSV</h3><p>Guest names, table assignments and private dietary or meal notes. The venue can open it in a spreadsheet. Unseated guests are clearly marked.</p><button disabled={!plan.guests.length||access!=="unlocked"||Boolean(exporting)} onClick={()=>void exportFile("csv")}>{exporting==="csv"?"Preparing…":"Download private CSV"}</button></article>
+          <article><h3>Find your seat mini-app</h3><p>Download an offline HTML page guests can open in a browser to search for their name. Only names and table assignments are included, never meal notes or preferences. Send the file only to intended guests.</p><button className="ws-primary" disabled={!finalize||access!=="unlocked"||Boolean(exporting)} onClick={()=>void exportFile("guest")}>{exporting==="guest"?"Preparing…":"Download guest mini-app"}</button></article>
+        </div>{error&&<p className="ws-message ws-error" role="alert">{error}</p>}{status&&<p className="ws-message" role="status">{status}</p>}<small>Nothing is shared automatically. Confirm capacities and dietary requirements with your venue. The guest mini-app is an offline file, not a hosted website or QR code.</small></section>
       <footer className="ws-footer"><a href="/" className="brand"><span className="brand-mark">P</span>Pep Rally</a><p>Real tools for the little jobs that make life easier.</p><a href="/support">Support</a></footer>
     </div>
-    {finalize&&<section className="wedding-print" aria-label="Printable place cards">{guestSeats(plan).map((guest,i)=><article key={i}><small>{plan.title}</small><strong>{guest.name}</strong><b>{guest.table}</b></article>)}</section>}
+
   </main>;
 }

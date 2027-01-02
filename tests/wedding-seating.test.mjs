@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import {
-  assignGuest, cateringCsv, emptyPlan, examplePlan, guestLookupHtml, guestSeats,
+  assignGuest, emptyPlan, examplePlan, guestSeats,
   readPlan, removeGuest, removeTable, reviewSeating, suggestSeating
 } from "../app/rally/wedding-seating/seating.ts";
+import { cateringCsv, guestLookupHtml, placeCardsHtml } from "../app/rally/wedding-seating/export-files.ts";
 import { findConcept } from "../app/catalog.ts";
 import { checkoutReadiness } from "../app/commerce.ts";
 import { OUTCOME_RALLY_SLUGS, validateSaveOutcomeBody } from "../app/saved-outcomes.ts";
 import { paidOutcomeFromInput } from "../app/paid-outcome.ts";
+import { createWeddingExportPost } from "../app/api/wedding-seating/route.ts";
 
 test("blank plan has no invented people, seats or conflicts and cannot export",()=>{
  const plan=emptyPlan(),r=reviewSeating(plan);
@@ -95,17 +97,55 @@ test("guest mini-app includes only public seat data, safely encoded, and runs se
  assert.equal(fake.seats.children[0].children[0].textContent,"Riley Stone");
  fake.search.value="nope";fake.search.run();assert.equal(fake.seats.children.length,0);assert.match(fake.status.textContent,/No matching guest/);
 });
-test("wedding pricing is planned $10, checkout and hosted artifacts are refused",()=>{
+test("wedding is $10; checkout respects release guards; hosted artifacts are refused",()=>{
  const concept=findConcept("wedding-seating");
  assert.equal(concept.priceCents,1000);
  const live={PEP_RALLY_PAID_SLUGS:"wedding-seating",PEP_RALLY_COMMERCE_MODE:"live",STRIPE_SECRET_KEY:"sk_live_fixture",STRIPE_WEBHOOK_SECRET:"fixture",PEP_RALLY_POLICIES_APPROVED:"true",PEP_RALLY_SUPPORT_READY:"true",PEP_RALLY_SUPPORT_EMAIL:"help@example.com"};
- assert.equal(checkoutReadiness(live,"owner","wedding-seating").enabled,false);
+ assert.equal(checkoutReadiness({},"owner","wedding-seating").enabled,false);
+ assert.equal(checkoutReadiness({...live,PEP_RALLY_COMMERCE_MODE:"off"},"owner","wedding-seating").enabled,false);
+ assert.equal(checkoutReadiness({...live,PEP_RALLY_POLICIES_APPROVED:"false"},"owner","wedding-seating").enabled,false);
+ assert.equal(checkoutReadiness(live,"owner","wedding-seating").enabled,true);
  assert.equal(OUTCOME_RALLY_SLUGS.has("wedding-seating"),false);
  assert.equal(paidOutcomeFromInput("wedding-seating",Object.fromEntries(concept.inputs.map(x=>[x,"fake"]))),null);
  assert.equal(validateSaveOutcomeBody({rallySlug:"wedding-seating",title:"Private",document:{title:"Private",sections:[]},isPublic:true}).ok,false);
  const listing=readFileSync(new URL("../app/discover/[slug]/page.tsx",import.meta.url),"utf8");
- assert.match(listing,/rally.slug === "wedding-seating"[\s\S]*?\/rally\/wedding-seating[\s\S]*?Paid access is not on sale/);
+ assert.match(listing,/<PurchaseButton slug=\{rally.slug\} priceCents=\{rally.priceCents\}/);
  const workspace=readFileSync(new URL("../app/rally/wedding-seating/WeddingWorkspace.tsx",import.meta.url),"utf8");
- assert.match(workspace,/window\.print\(\)/);assert.match(workspace,/cateringCsv\(plan\)/);assert.match(workspace,/guestLookupHtml\(plan\)/);
- assert.doesNotMatch(workspace,/fetch\(|localStorage|sessionStorage/);
+ assert.match(workspace,/fetch\("\/api\/wedding-seating"/);assert.match(workspace,/exportFile\("cards"\)/);assert.match(workspace,/exportFile\("csv"\)/);assert.match(workspace,/exportFile\("guest"\)/);assert.match(workspace,/exportFile\("backup"\)/);
+ assert.doesNotMatch(workspace,/cateringCsv\(plan\)|guestLookupHtml\(plan\)|placeCardsHtml\(plan\)|localStorage/);
+ assert.match(workspace,/sessionStorage\.removeItem\(CHECKOUT_DRAFT\)/);
+});
+
+const request=(format,plan=examplePlan(),origin="https://peprally.fun")=>new Request("https://peprally.fun/api/wedding-seating",{method:"POST",headers:{"Content-Type":"application/json",origin},body:JSON.stringify({format,plan,clientHtml:"FAKE_CLIENT_HTML",clientCsv:"FAKE_CLIENT_CSV"})});
+
+test("unauthenticated, unpaid and failed access checks cannot download any wedding export",async()=>{
+ for(const format of ["cards","csv","guest","backup"]){
+  const unsigned=createWeddingExportPost(async(slug)=>{assert.equal(slug,"wedding-seating");return {signedIn:false,unlocked:false};});
+  const unpaid=createWeddingExportPost(async()=>({signedIn:true,unlocked:false}));
+  const unavailable=createWeddingExportPost(async()=>{throw new Error("db unavailable")});
+  for(const [handler,status] of [[unsigned,401],[unpaid,403],[unavailable,503]]){
+   const response=await handler(request(format));assert.equal(response.status,status);assert.equal(response.headers.get("Content-Disposition"),null);assert.equal(response.headers.get("Cache-Control"),"private, no-store");
+  }
+ }
+});
+test("purchased exports are generated from validated plan, not client artifacts",async()=>{
+ const bought=createWeddingExportPost(async()=>({signedIn:true,unlocked:true}));
+ const plan=suggestSeating(examplePlan()).plan;
+ for(const format of ["cards","csv","guest","backup"]){
+  const response=await bought(request(format,plan));
+  assert.equal(response.status,200);assert.match(response.headers.get("Content-Disposition"),/^attachment/);
+  assert.equal(response.headers.get("Cache-Control"),"private, no-store");
+  assert.equal(response.headers.get("X-Content-Type-Options"),"nosniff");
+  const content=await response.text();assert.ok(content.includes("Riley Stone"));assert.doesNotMatch(content,/FAKE_CLIENT/);
+  if(format==="cards"||format==="guest")assert.doesNotMatch(content,/Nut allergy|Vegetarian|Vegan|together|apart/);
+  else assert.match(content,/Nut allergy/);
+  if(format==="cards"){assert.match(content,/Print or save as PDF/);assert.equal((content.match(/<article>/g)||[]).length,12);}
+  if(format==="guest")assert.match(content,/Search for your name/);
+  if(format==="backup")assert.deepEqual(JSON.parse(content),plan);
+ }
+ assert.equal((await bought(request("guest"))).status,422);
+ assert.equal((await bought(request("cards"))).status,422);
+ assert.equal((await bought(request("backup",{version:1}))).status,422);
+ assert.equal((await bought(request("guest",plan,"https://evil.test"))).status,403);
+ assert.equal((await bought(request("other",plan))).status,422);
 });

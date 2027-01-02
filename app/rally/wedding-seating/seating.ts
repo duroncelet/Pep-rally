@@ -39,7 +39,7 @@ export function readPlan(raw:unknown):SeatingPlan {
     return {id:g.id,name:g.name,diet:g.diet,tableId:g.tableId};
   });
   const guestIds=new Set(guests.map(g=>g.id));
-  const preferences=raw.preferences.map(p=>{
+  const preferences=raw.preferences.map((p):Preference=>{
     if(!obj(p)||!idValid(p.id)||typeof p.a!=="string"||typeof p.b!=="string"||p.a===p.b||!guestIds.has(p.a)||!guestIds.has(p.b)||(p.kind!=="together"&&p.kind!=="apart"))throw new Error("A seating preference in the file is invalid.");
     return {id:p.id,a:p.a,b:p.b,kind:p.kind};
   });
@@ -154,18 +154,4 @@ export function guestSeats(plan:SeatingPlan) {
   if(!reviewSeating(plan).canFinalize)throw new Error("Resolve seating issues before making guest-facing files.");
   const tableNames=new Map(plan.tables.map(t=>[t.id,clean(t.name)]));
   return plan.guests.map(g=>({name:clean(g.name),table:tableNames.get(g.tableId!)!})).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
-}
-function csvCell(value:string) {
-  // Quote every cell and protect spreadsheet users from formula injection.
-  const safe=/^[\s\u0000-\u001f]*[=+\-@]/.test(value)||/^[\t\r\n]/.test(value)?"'"+value:value;
-  return '"'+safe.replace(/"/g,'""')+'"';
-}
-export function cateringCsv(plan:SeatingPlan) {
-  const byTable=new Map(plan.tables.map(t=>[t.id,clean(t.name)]));
-  return "\uFEFF"+[["Guest","Table","Dietary / meal notes (private)"],...plan.guests.map(g=>[clean(g.name),g.tableId?byTable.get(g.tableId)||"UNSEATED":"UNSEATED",g.diet])].map(row=>row.map(csvCell).join(",")).join("\r\n")+"\r\n";
-}
-const escapeHtml=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
-export function guestLookupHtml(plan:SeatingPlan) {
-  const data=JSON.stringify(guestSeats(plan)).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><title>Find your seat</title><style>*{box-sizing:border-box}body{margin:0;background:#fff9ec;color:#202c3c;font:16px system-ui,sans-serif}main{max-width:650px;margin:auto;padding:2rem 1rem 3rem}header{border-bottom:2px solid #202c3c;margin-bottom:1.5rem;padding:1rem 0}h1,h2{font-family:Georgia,serif}h1{font-size:clamp(2.5rem,8vw,4.5rem);line-height:1;margin:1rem 0}label,input{display:block}input{font:inherit;width:100%;padding:.9rem;margin:.5rem 0 1.2rem;border:2px solid #202c3c;border-radius:8px;background:white;color:inherit}li{list-style:none;margin:.6rem 0;border:1px solid #202c3c;background:white;padding:.9rem;border-radius:8px;display:flex;justify-content:space-between;gap:1rem;overflow-wrap:anywhere}ul{padding:0}li span{background:#ffd87b;padding:.15rem .45rem;border-radius:6px;text-align:right}a{color:inherit}footer{font-size:.85rem;margin-top:2rem}</style></head><body><main><header><small>WELCOME · WEDDING SEATING</small><h1>Find your seat.</h1><p>${escapeHtml(plan.title||"Our wedding")}</p></header><label for="search">Search for your name</label><input id="search" placeholder="Type your first or last name" autocomplete="off"><p id="status" role="status" aria-live="polite"></p><ul id="seats"></ul><footer>Made with Pep Rally. Ask your hosts if you need help. This file contains the names and table assignments for the celebration.</footer></main><script id="seating-data" type="application/json">${data}</script><script>const seats=JSON.parse(document.getElementById("seating-data").textContent);const input=document.getElementById("search");const list=document.getElementById("seats");const status=document.getElementById("status");function render(){const query=input.value.trim().normalize("NFKC").toLowerCase();const results=seats.filter(s=>s.name.normalize("NFKC").toLowerCase().includes(query));list.replaceChildren();for(const s of results){const li=document.createElement("li"),n=document.createElement("b"),t=document.createElement("span");n.textContent=s.name;t.textContent=s.table;li.append(n,t);list.append(li);}status.textContent=results.length?results.length+" guest"+(results.length===1?"":"s")+" found.":"No matching guest. Try another spelling.";}input.addEventListener("input",render);render();</script></body></html>`;
 }
