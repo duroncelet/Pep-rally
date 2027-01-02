@@ -23,11 +23,12 @@ const ARTIFACTS = {
   'etsy-profit-pricing-desk': 'p',
   'clinical-rotation-pocket-prep': 'p',
   'farmers-market-morning-board': 'p',
+  'wedding-seating': 'wh',
 };
 
 test('every live catalog listing names the artifacts it ships — and only those', () => {
   const live = rallyConcepts.filter((c) => !DELISTED.has(c.slug));
-  assert.equal(live.length, 8, 'a Rally was added or removed; update the D2 artifact table');
+  assert.equal(live.length, 9, 'a Rally was added or removed; update the D2 artifact table');
   for (const concept of live) {
     const artifacts = ARTIFACTS[concept.slug];
     assert.ok(artifacts, `${concept.slug} has no artifact row in the D2 table`);
@@ -36,6 +37,7 @@ test('every live catalog listing names the artifacts it ships — and only those
     else assert.doesNotMatch(text, /PDF packet|PDF record/, `${concept.slug} listing promises a PDF it does not ship`);
     if (artifacts.includes('s')) assert.ok(SITE_CLAIM.test(text), `${concept.slug} listing never names its shareable page`);
     else assert.doesNotMatch(text, SITE_CLAIM, `${concept.slug} listing promises a shareable page it does not ship`);
+    if (artifacts.includes('wh')) { assert.match(text, /Printable place cards/); assert.match(text, /private venue and catering CSV/i); assert.match(text, /Downloadable guest-only find-your-seat mini-app/); }
     if (artifacts.includes('x')) assert.match(text, /Excel worksheet/, `${concept.slug} listing never names its Excel worksheet`);
     // The artifact line is the last outcome item, so outcome[0] (the
     // discover-page hero line) is untouched by D2.
