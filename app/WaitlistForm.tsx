@@ -4,13 +4,13 @@ import { useState, type FormEvent } from "react";
 
 const copy = {
   buyer: {
-    heading: "Paid Rallies aren’t on sale yet.",
-    description: "Leave your email for first access when they open, plus launch updates.",
+    heading: "Want first access to new Rallies?",
+    description: "Get a note when new tools launch, plus early access when paid Rallies open.",
     button: "Get first access",
-    success: "You're on the list. You'll get first access when paid Rallies open, plus launch updates.",
+    success: "You're on the list. We'll let you know when new Rallies launch.",
   },
   creator: {
-    heading: "Want to sell a Rally?",
+    heading: "Want to publish a Rally?",
     description: "Leave your email for creator updates, including when paid listings open.",
     button: "Join the creator waitlist",
     success: "You're on the creator waitlist. We'll email you when paid listings open.",
@@ -24,7 +24,7 @@ const plannerCopy = {
   success: "You're on the list for Pep Rally updates.",
 };
 
-const fallbackError = "Something went wrong — try again in a minute.";
+const fallbackError = "Something went wrong. Try again in a minute.";
 
 export default function WaitlistForm({ audience, source = "homepage" }: { audience: keyof typeof copy; source?: "homepage" | "bachelorette-launch" }) {
   const [email, setEmail] = useState("");

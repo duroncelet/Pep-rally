@@ -6,13 +6,13 @@ export const originals = [
     image: "/rallies/bachelorette-pool.jpg",
     price: "Free",
     appHref: "/rally/bachelorette",
-    blurb: "Bring the guest list, weekend itinerary, lodging options and split bills together in one editable plan.",
-    included: ["Lodging budget + stay shortlist", "Guest list + RSVPs", "Budget + payment requests", "Itinerary + booking links", "Organizer notes + packing list", "Trip HQ link + PDF packet + customization prompts"],
+    blurb: "Find places to stay, eat and go out, see who owes what, and share one Trip HQ with everyone.",
+    included: ["Local places to stay, eat and go out", "Guest list and RSVPs", "Budget and split bills", "Itinerary with booking links", "Private group chat and packing list", "Trip HQ link, editable mini-app and PDF packet"],
     inputs: ["Destination and dates", "Guest list", "Lodging comfort amounts you collect", "Bride’s vibe and must-haves"],
-    outputs: ["A realistic shared budget", "A shortlist you fill with real stay options", "A day-by-day itinerary", "Your own trip HQ site + a PDF packet to keep"],
+    outputs: ["A realistic shared budget", "Places to stay with booking links", "A day-by-day itinerary", "Your own trip HQ site + a PDF packet to keep"],
     permissions: ["Your saved party plan", "Links you choose to open", "No bank or payment credentials stored by the Rally"],
     color: "coral",
-    version: "Launch edition · updated September 2026",
+    version: "Free planner · updated January 2027",
   },
   {
     slug: "garden-planner",
@@ -27,7 +27,7 @@ export const originals = [
     outputs: ["A visual growing layout", "Crop assignments with room to adjust", "Weather-aware care list", "Your own garden page + a PDF packet to keep"],
     permissions: ["Approximate location for weather", "Your saved garden plan", "No precise location shared publicly"],
     color: "green",
-    version: "Launch edition · updated September 2026",
+    version: "Free planner",
   },
 ] as const;
 

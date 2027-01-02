@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {destinationPacks,matchDestinationPack,packPicks} from "../app/rally/bachelorette/destination-packs.ts";
+import {destinationPacks,matchDestinationPack,packPicks,hotelFirstDestination} from "../app/rally/bachelorette/destination-packs.ts";
 import {featuredWeekend} from "../app/rally/bachelorette/featured-weekend.ts";
 import {destinationMatches,shortlistIdeas} from "../app/rally/bachelorette/recommendations.ts";
 import {tripEventNotices} from "../app/rally/bachelorette/trip-events.ts";
 
-test("eight additional destinations produce real named venue ideas and prefilled rental alternatives",()=>{
+test("researched destinations produce real named venue ideas and prefilled rental alternatives",()=>{
  for(const pack of destinationPacks){
-   const label=pack.city+", "+pack.region+", United States";
+   const label=pack.city+", "+pack.region+", "+(pack.country||"United States");
    const suggestion=destinationMatches(pack.city.slice(0,4)).find(p=>p.label===label);
    assert.ok(suggestion,label);
    const plan=featuredWeekend(label,"2027-05-07","2027-05-09",5,"classy chic","Other",280);
@@ -17,10 +17,10 @@ test("eight additional destinations produce real named venue ideas and prefilled
    assert.match(plan.target,/\$280 (?:a|per) night/);
    assert.match(plan.target,/current prices and availability before booking/i);
    const rental=new URL(plan.alternatives[0].url);
-   assert.equal(rental.hostname,"www.airbnb.com");
+   assert.equal(rental.hostname,pack.hotelFirst?"www.expedia.com":"www.airbnb.com");
    assert.equal(rental.searchParams.get("adults"),"5");
-   assert.equal(rental.searchParams.get("checkin"),"2027-05-07");
-   assert.equal(rental.searchParams.get("checkout"),"2027-05-09");
+   assert.equal(rental.searchParams.get(pack.hotelFirst?"startDate":"checkin"),"2027-05-07");
+   assert.equal(rental.searchParams.get(pack.hotelFirst?"endDate":"checkout"),"2027-05-09");
    assert.ok(shortlistIdeas(label,"Other","classy chic",5,"2027-05-07","2027-05-09").some(g=>g.items.some(p=>p.named&&p.title===pack.stay.title)));
  }
  assert.equal(matchDestinationPack("Charleston, West Virginia, United States"),null);
@@ -53,4 +53,25 @@ test("2027 event warnings are date-specific and never reused in other years or s
  assert.match(tripEventNotices("Savannah, Georgia","2027-03-17","2027-03-19")[0].title,/St. Patrick/);
  assert.match(tripEventNotices("San Diego, CA","2027-07-21","2027-07-24")[0].title,/Comic-Con/);
  assert.match(tripEventNotices("Miami Beach, FL","2027-12-03","2027-12-05")[0].title,/Art Basel/);
+});
+
+test("international suggestions never borrow a different country's city, and NYC avoids whole-home short stays",()=>{
+ const mexico=featuredWeekend("Mexico City, Mexico City, Mexico","2027-05-07","2027-05-09",5,"vegan and cooking","Other",250);
+ assert.ok(mexico.picks.some(p=>p.title==="Casa Decu"));
+ assert.ok(mexico.picks.some(p=>p.title==="La Pitahaya Vegana"));
+ assert.ok(mexico.picks.some(p=>p.title.includes("Casa Jacaranda")));
+ assert.match(new URL(mexico.alternatives[0].url).searchParams.get("query"),/Mexico City, Mexico/);
+ assert.equal(matchDestinationPack("London, Ontario, Canada"),null);
+ assert.equal(matchDestinationPack("London, England, United Kingdom").city,"London");
+ assert.equal(matchDestinationPack("London"),null);
+ assert.equal(matchDestinationPack("Mexico City, New York, United States"),null);
+ assert.equal(hotelFirstDestination("Brooklyn, New York, United States"),true);
+ assert.equal(hotelFirstDestination("Brooklyn, Iowa, United States"),false);
+ const nyc=featuredWeekend("New York City, New York, United States","2027-11-06","2027-11-08",12,"vegan, pottery","Other",400);
+ assert.match(nyc.picks[0].title,/Hotel rooms/);
+ assert.match(nyc.target,/whole-home rentals/);
+ assert.ok(nyc.picks.every(p=>!p.url.includes("airbnb.com")));
+ assert.ok(nyc.alternatives.every(p=>!p.url.includes("airbnb.com")));
+ assert.ok(shortlistIdeas("New York City, New York, United States","Other","vegan",12,"2027-11-06","2027-11-08")[0].items.every(p=>!p.url.includes("airbnb.com")&&!p.url.includes("Vrbo")));
+ assert.match(tripEventNotices("New York City, New York, United States","2027-11-06","2027-11-08")[0].title,/Marathon/);
 });

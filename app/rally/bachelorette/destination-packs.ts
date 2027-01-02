@@ -6,7 +6,7 @@ export type LocalPick = {
   tags?:string[]; outdoor?:boolean; seasonalMonths?:number[]; outsideCenter?:boolean;
 };
 type Pack = {
-  city:string; state:string; region:string; aliases:string[]; latitude:number; longitude:number;
+  city:string; state:string; region:string; country?:string; aliases:string[]; hotelFirst?:boolean; latitude:number; longitude:number;
   neighborhood:string; guide:string; stay:LocalPick; dinner:LocalPick; plantDinner:LocalPick; activities:LocalPick[]; night?:LocalPick;
 };
 const pick=(phase:string,title:string,explanation:string,action:string,url:string,kind:LocalPick["kind"],tags:string[]=[],extra:Partial<LocalPick>={}):LocalPick=>({phase,title,explanation,action,url,kind,tags,...extra});
@@ -108,12 +108,66 @@ export const destinationPacks:Pack[]=[
       pick("On the water","Flagship San Diego Harbor Tour","A narrated harbor cruise. Check weather, departing times, accessible seating and actual tickets.","Check harbor tour options","https://www.flagshipsd.com/cruises/san-diego-harbor-tour","activity",["water","outdoor","boat","history"],{outdoor:true}),
     ],
   },
+  {
+    city:"New York City",state:"NY",region:"New York",aliases:["new york city","new york","nyc"],latitude:40.7128,longitude:-74.006,neighborhood:"Lower East Side",hotelFirst:true,
+    guide:"https://www.nyctourism.com/",
+    stay:pick("Where to stay","The Ludlow Hotel","Stay downtown on the Lower East Side, close to restaurants and late-night spots. The rooms vary in size, so check how many you need.","Compare rooms","https://www.designhotels.com/hotels/usa/new-york/new-york-city/the-ludlow-hotel/rooms-rates/","stay"),
+    dinner:pick("Dress-up dinner","L’Artusi","Order pasta to share in the West Village. For six to eight guests, call about a table; bigger groups can ask about private dining.","Check reservations","https://resy.com/cities/new-york-ny/venues/lartusi-ny","food"),
+    plantDinner:pick("Plant-based dinner","Avant Garden","An intimate vegan dinner in the East Village. Ask about a table for everyone and check the allergy information on the menu.","See menu and book","https://www.avantgardennyc.com/","food"),
+    activities:[
+      pick("Art and an afternoon out","Whitney Museum of American Art","Spend an afternoon with American art, then take a walk along the High Line if the weather is good.","Plan your visit","https://whitney.org/visit/","activity",["art","museum","classy","goth","cozy","indoor"]),
+      pick("Make something together","Private pottery at Choplet","Take a wheel-throwing or handbuilding class in Williamsburg. Pieces need time to be fired, so ask about pickup or shipping if you're traveling.","Check private classes","https://choplet.com/custom_classes/private-class-party/","activity",["pottery","ceramic","craft","creative","workshop","indoor"],{outsideCenter:true}),
+      pick("Comedy night","Comedy Cellar","Skip the club crawl and catch stand-up in the Village. Check the show calendar, ticket terms, party limit and seating before booking.","See show dates","https://www.comedycellar.com/reservations-newyork/","nightlife",["comedy","show","indoor"]),
+    ],
+  },
+  {
+    city:"Mexico City",state:"CDMX",region:"Mexico City",country:"Mexico",aliases:["mexico city","ciudad de méxico","ciudad de mexico","cdmx"],latitude:19.4326,longitude:-99.1332,neighborhood:"La Condesa",
+    guide:"https://mexicocity.cdmx.gob.mx/?lang=en",
+    stay:pick("Where to stay","Casa Decu","A small Art Deco hotel in La Condesa, a neighborhood full of cafés and restaurants. Rooms are up stairs; there's no elevator.","Compare rooms","https://decuhotels.com/casa-decu","stay"),
+    dinner:pick("Celebration dinner","Rosetta","Dress up for dinner in Roma Norte. The restaurant has special reservation and deposit rules for groups of five or more.","Check reservations","https://rosetta.com.mx/en/rsvp","food"),
+    plantDinner:pick("Plant-based dinner","La Pitahaya Vegana","Get colorful vegan tacos in Roma Norte. Check the hours and whether the whole group can sit together.","See menu","https://lapitahayavegana.mx/en/","food"),
+    activities:[
+      pick("Art in Coyoacán","Frida Kahlo Museum","Visit the Casa Azul where Frida lived and worked. Book timed tickets early, and leave enough time to get to Coyoacán.","Plan your visit","https://www.museofridakahlo.org.mx/visit/?lang=en","activity",["art","museum","history","goth","classy","cozy","indoor"],{outsideCenter:true}),
+      pick("Cook together","Casa Jacaranda cooking class","Make a Mexican meal together in the Juárez neighborhood. Ask about a private class and plant-based options.","Explore cooking classes","https://www.casajacaranda.mx/home","activity",["foodie","cook","craft","creative","workshop","indoor"]),
+      pick("Roam the neighborhood","Roma and Condesa architecture","Take it easy with cafés, design shops and Art Deco streets. The city's visitor guide has routes for both neighborhoods.","See walking routes","https://mexicocity.cdmx.gob.mx/e/guias-completas-de-rutas-de-la-ciudad-de-mexico/?lang=en","activity",["architecture","vintage","cozy","history","outdoor","walking"],{outdoor:true}),
+    ],
+  },
+  {
+    city:"London",state:"ENG",region:"England",country:"United Kingdom",aliases:["london"],latitude:51.5072,longitude:-0.1276,neighborhood:"Southwark",
+    guide:"https://www.visitlondon.com/things-to-do/london-areas/south-bank",
+    stay:pick("Where to stay","The Hoxton, Southwark","Stay near the Thames and Borough Market, with galleries and the South Bank within reach. Compare room sizes and the full cost.","Compare rooms","https://thehoxton.com/london/southwark/","stay"),
+    dinner:pick("Dinner together","Dishoom Shoreditch","Share Bombay-inspired dishes in Shoreditch. Dinner booking rules vary by group size and time, so choose a reservation that works for everyone.","Check tables","https://www.dishoom.com/shoreditch/","food"),
+    plantDinner:pick("Plant-friendly dinner","Dishoom Shoreditch","Dishoom has a separate vegan menu, so mixed diets can eat together. Check evening booking rules for your party size.","See vegan menu and tables","https://www.dishoom.com/shoreditch/","food"),
+    activities:[
+      pick("Art without the splurge","National Gallery","See the paintings at Trafalgar Square. General admission is free; groups of more than seven should book their visit.","Plan your visit","https://www.nationalgallery.org.uk/visiting/plan-your-visit/","activity",["art","museum","classy","goth","cozy","indoor"]),
+      pick("Market lunch","Borough Market","Pick up lunch from the food stalls, then see where the day takes you. Go earlier or split into smaller groups if it's busy.","Check market hours","https://boroughmarket.org.uk/visit-us/","activity",["foodie","market","walking"],{outdoor:true}),
+      pick("West End night","West End theatre","Get dressed up for a musical or a play. Use the official theatre listing to choose a show, date and seats together.","Browse shows","https://officiallondontheatre.com/theatre-tickets/","nightlife",["show","music","theatre","classy","indoor"]),
+    ],
+  },
 ];
+const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+export function packCountry(pack:Pack) { return pack.country||"United States"; }
+export const nycShortStayGuide="https://www.nyc.gov/site/specialenforcement/hosting-STRs/what-is-local-law-18.page";
+export const nycStayAdvice="For visits under 30 days, NYC generally doesn't allow whole-home rentals in residential buildings. Plan on hotel rooms for your group.";
 export function matchDestinationPack(city:string):Pack|null {
-  const [name,region,country,...rest]=city.trim().toLowerCase().split(",").map(s=>s.trim());
-  if(rest.length || (country&&!["united states","us","usa"].includes(country)))return null;
-  return destinationPacks.find(p=>p.aliases.includes(name)&&(!region||[p.state.toLowerCase(),p.region.toLowerCase(),"united states"].includes(region)))??null;
+  const [name,region,country,...rest]=city.split(",").map(norm);
+  if(!name||rest.length)return null;
+  return destinationPacks.find(p=>{
+    if(!p.aliases.some(a=>norm(a)===name))return false;
+    const foreign=Boolean(p.country);
+    const nations=p.country==="United Kingdom"?["united kingdom","uk","great britain"]:p.country?[norm(p.country)]:["united states","us","usa"];
+    const states=[norm(p.state),norm(p.region),...nations];
+    // International same-name places must have an explicit matching region or country.
+    return (!foreign||Boolean(region||country))&&(!region||states.includes(region))&&(!country||nations.includes(country));
+  })??null;
 }
+export function hotelFirstDestination(city:string){
+  if(matchDestinationPack(city)?.hotelFirst)return true;
+  const [name,region,country]=city.split(",").map(norm);
+  return ["manhattan","brooklyn","queens","bronx","the bronx","staten island"].includes(name)
+    &&["ny","new york","new york city"].includes(region)&&(!country||["united states","us","usa"].includes(country));
+}
+
 const cleanPositive=(s:string)=>s.replace(/\b(?:no|skip|avoid|without|not into)\s+[^,.!;]*(?=[,.!;]|$)/gi,"").toLowerCase();
 export function packPicks(pack:Pack,start:string,end:string,notes:string,vibe:string) {
   const positive=cleanPositive(notes+" "+vibe);

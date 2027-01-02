@@ -1,4 +1,5 @@
 import type { OutcomeDocument } from "../../outcome-document";
+import { hotelFirstDestination, nycStayAdvice, nycShortStayGuide } from "./destination-packs.ts";
 import { tripEventNotices } from "./trip-events.ts";
 import {tripNormals} from "./trip-weather.ts";
 import { tripTotals } from "./budget.ts";
@@ -23,7 +24,8 @@ export function buildWeekendDocument(state: BachelorettePacketState): OutcomeDoc
   const planning=tripTotals(guests,state.perPerson,state.contributionTarget);
   const climate=tripNormals(city,startDate,endDate,state.place);
   const dateNotices=tripEventNotices(city,startDate,endDate);
-  const bookingLinks=[...new Map<string,string[]>([...events.filter(event=>event.bookingUrl&&/^https:\/\//i.test(event.bookingUrl)).map((event):[string,string[]]=>[event.bookingUrl!,[event.title,event.bookingUrl!]]),...dateNotices.map((notice):[string,string[]]=>[notice.source,[notice.title+" · official dates",notice.source]])]).values()];
+  const hotelFirst=hotelFirstDestination(city);
+  const bookingLinks=[...new Map<string,string[]>([...events.filter(event=>event.bookingUrl&&/^https:\/\//i.test(event.bookingUrl)).map((event):[string,string[]]=>[event.bookingUrl!,[event.title,event.bookingUrl!]]),...dateNotices.map((notice):[string,string[]]=>[notice.source,[notice.title+" · official dates",notice.source]]),...(hotelFirst?[[nycShortStayGuide,["NYC rules for short stays",nycShortStayGuide]] as [string,string[]]]:[])]).values()];
   const displayDay=(day:number)=>{
     const time=Date.parse(startDate+"T12:00:00Z")+(day-1)*86400000;
     return Number.isFinite(time)?new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(time)):`Day ${day}`;
@@ -32,7 +34,7 @@ export function buildWeekendDocument(state: BachelorettePacketState): OutcomeDoc
   const guestName = (id: string) => guests.find((guest) => guest.id === id)?.name || "Former guest";
   const priorContributions = fundHolder ? guests.filter((guest) => guest.id !== fundHolder && guest.paid > 0).map((guest) => ({ from: guest.id, to: fundHolder, cents: Math.round(guest.paid * 100) })) : [];
   return { title, subtitle: `${city} · ${startDate || "Dates to confirm"} — ${endDate}`, sections: [
-    ...(dateNotices.length?[{heading:"What to know before booking",paragraphs:dateNotices.map(notice=>notice.title+". "+notice.dates+". "+notice.advice)}]:[]),
+    ...(dateNotices.length||hotelFirst?[{heading:"What to know before booking",paragraphs:[...(hotelFirst?[nycStayAdvice]:[]),...dateNotices.map(notice=>notice.title+". "+notice.dates+". "+notice.advice)]}]:[]),
     { heading: "The weekend", columns: ["Day", "Time", "Plan", "Est. each (USD)", "Status"], rows: [...events].sort((a, b) => a.day - b.day).map((event) => [displayDay(event.day), event.time, event.title + (event.note ? ` — ${event.note}` : ""), event.estimatedCost ? `$${event.estimatedCost.toFixed(2)}` : "—", event.status]) },
     { heading: "Check or book", paragraphs: ["Ready to book? Check the dates, prices and reservation rules at each place first."],columns:["Idea","Booking or search link"],rows:bookingLinks },
     { heading: "What it'll cost", paragraphs:[`Budget per person: $${state.perPerson.toFixed(2)}. Total for the group: $${planning.groupBudget.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} for ${planning.participantCount} people, including anyone who hasn’t confirmed yet. These are estimates, not final bills.`] },
